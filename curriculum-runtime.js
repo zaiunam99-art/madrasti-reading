@@ -212,6 +212,20 @@
             answer: item.pairs.map(pair => pair[1])
           }];
         }
+        const arithmeticExpected = {
+          remove_objects: Number.isInteger(item.start) && Number.isInteger(item.remove) && item.remove >= 0 && item.remove <= item.start ? item.start - item.remove : null,
+          count_back: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 && item.steps <= item.start ? item.start - item.steps : null,
+          count_forward: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 ? item.start + item.steps : null,
+          number_line_add: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 ? item.start + item.steps : null,
+          number_line_subtract: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 && item.steps <= item.start ? item.start - item.steps : null,
+          make_ten_add: Number.isInteger(item.a) && Number.isInteger(item.b) ? item.a + item.b : null,
+          two_digit_add: Number.isInteger(item.a) && Number.isInteger(item.b) && item.a >= 0 && item.a <= 99 && item.b >= 0 && item.b <= 99 ? item.a + item.b : null,
+          two_digit_subtract: Number.isInteger(item.a) && Number.isInteger(item.b) && item.a >= item.b && item.a <= 99 && item.b >= 0 ? item.a - item.b : null
+        };
+        if (Object.hasOwn(arithmeticExpected, item.type) && Number.isInteger(item.expected) &&
+            Number.isInteger(arithmeticExpected[item.type]) && arithmeticExpected[item.type] === item.expected) {
+          return [{ ...item, answer: item.expected }];
+        }
         if (item.type === "place_value" && item.expected && typeof item.expected === "object" &&
             Number.isInteger(item.number) && item.number >= 0 && item.number <= 99 &&
             Number.isInteger(item.expected.tens) && item.expected.tens >= 0 && item.expected.tens <= 9 &&
@@ -309,6 +323,19 @@
       case "identify_fraction": return "انظر إلى الأجزاء الممثلة، ثم حدّد الكسر الذي يعبّر عن الجزء المطلوب.";
       case "place_value": return "للعدد " + value("number") + "، اكتب رقم العشرات ثم رقم الآحاد في الخانتين المخصصتين.";
       case "compose_number": return "كوّن عدداً من " + value("tens") + " عشرات و" + value("ones") + " آحاد، ثم اكتب العدد الناتج.";
+      case "remove_objects": return "لديك " + value("start") + " أشياء، أزل منها " + value("remove") + ". كم شيئاً يبقى؟";
+      case "count_back": return "ابدأ من " + value("start") + " وعدّ إلى الخلف " + value("steps") + " خطوات. ما العدد الذي تصل إليه؟";
+      case "count_forward": return "ابدأ من " + value("start") + " وعدّ إلى الأمام " + value("steps") + " خطوات. ما العدد الذي تصل إليه؟";
+      case "number_line_add": return "ابدأ من " + value("start") + " على خط الأعداد، وتقدّم " + value("steps") + " خطوات. ما الناتج؟";
+      case "number_line_subtract": return "ابدأ من " + value("start") + " على خط الأعداد، وارجع " + value("steps") + " خطوات. ما الناتج؟";
+      case "make_ten_add": return "أوجد ناتج " + value("a") + " + " + value("b") + " باستعمال تكوين العشرة.";
+      case "two_digit_add": return "أوجد ناتج جمع " + value("a") + " و" + value("b") + "، مع جمع الآحاد والعشرات كلٌّ على حدة.";
+      case "two_digit_subtract": return "أوجد ناتج طرح " + value("b") + " من " + value("a") + "، مع طرح الآحاد والعشرات كلٌّ على حدة.";
+      case "tens_add": return "اجمع " + value("a") + " و" + value("b") + " من العشرات الكاملة.";
+      case "tens_subtract": return "اطرح " + value("b") + " من " + value("a") + " باستعمال العشرات الكاملة.";
+      case "compare_numbers": return "قارن بين العددين " + value("a") + " و" + value("b") + "، واكتب علامة المقارنة المناسبة.";
+      case "complete_pattern": return "أكمل النمط العددي الآتي، واكتب العدد الناقص: " + (Array.isArray(item.sequence) ? item.sequence.map(value => value === null ? "؟" : value).join("، ") : "");
+      case "skip_count": return "ابدأ من " + value("start") + "، وعدّ قفزاً بمقدار " + value("step") + "، " + value("count") + " مرات " + (item.direction === "backward" ? "إلى الخلف" : "إلى الأمام") + ". اكتب الأعداد التي تصل إليها."
       case "make_ten": return "استخدم تكوين العشرة لتسهيل عملية الجمع.";
       case "draw_model": return "مثّل المسألة بالرسم أو باستعمال أشياء محسوسة، ثم اشرح كيف وصلت إلى الإجابة.";
       case "build_picture_graph": case "collect_and_graph": return "نظّم البيانات في مخطط صور، ثم اقرأ النتائج وقارن بينها.";
