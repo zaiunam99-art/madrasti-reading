@@ -306,3 +306,27 @@ test("counts custom pattern checks and validated count-and-combine activities", 
   assert.equal(report.stats.lessonsWithoutAutoAssessment, 0);
   assert.deepEqual(report.errors, []);
 });
+
+
+test("counts visual quantity and picture-graph builders only with valid source data", t => {
+  const root = makeFixture(t, {
+    lessonData: [{
+      id: "visual-data-assessment",
+      title: "تمثيل الكميات والبيانات",
+      objective: "هدف قابل للملاحظة",
+      bookPages: [8, 9],
+      explanation: ["شرح واضح."],
+      activities: [
+        { type: "visual_representation", quantity: 7 },
+        { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 1 },
+        { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 }
+      ],
+      mastery: { requiredCorrect: 2, totalChecks: 2 }
+    }]
+  });
+  const { status, report } = runValidator(root);
+  assert.equal(status, 0, JSON.stringify(report.errors));
+  assert.equal(report.stats.activitiesWithDerivedAnswer, 2);
+  assert.equal(report.stats.activitiesWithRuntimeAssessment, 2);
+  assert.deepEqual(report.errors, []);
+});
