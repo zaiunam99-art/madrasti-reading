@@ -310,3 +310,30 @@ test("uses specific instructions for quantity representation and picture graphs"
   assert.match(visual, /أشياء منفصلة/);
   assert.match(graph, /مخطط صور/);
 });
+
+
+test("parses valid fraction keys with Arabic digits and rejects malformed fractions", () => {
+  const start = runtimeSource.indexOf("  function fractionParts(item) {");
+  const end = runtimeSource.indexOf("\n  function ", start + 1);
+  assert.ok(start >= 0 && end > start, "fractionParts helper must exist");
+  const helper = runtimeSource.slice(start, end);
+  const valid = runInNewContext(helper + "\nfractionParts(item);", {
+    item: { answer: "1/2" }
+  });
+  const arabic = runInNewContext(helper + "\nfractionParts(item);", {
+    item: { answer: "١/٤" }
+  });
+  const invalid = runInNewContext(helper + "\nfractionParts(item);", {
+    item: { answer: "1/0" }
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(valid)), { numerator: 1, denominator: 2 });
+  assert.deepEqual(JSON.parse(JSON.stringify(arabic)), { numerator: 1, denominator: 4 });
+  assert.equal(invalid, null);
+});
+
+test("renders dedicated fraction and labeled place-value interfaces", () => {
+  assert.match(runtimeSource, /q\\.type === "identify_fraction"/);
+  assert.match(runtimeSource, /q\\.type === "place_value"/);
+  assert.match(runtimeSource, /رقم العشرات/);
+  assert.match(runtimeSource, /رقم الآحاد/);
+});
