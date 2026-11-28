@@ -247,3 +247,18 @@ test("provides specific prompts for patterns, skip-counting, comparison, and two
   assert.match(prompt({ type: "compare_numbers", a: 36, b: 42 }), /36 و42/);
   assert.match(prompt({ type: "two_digit_add", a: 43, b: 26 }), /43 و26/);
 });
+
+
+test("does not score before/after converters when a reference value is null", () => {
+  const activities = [
+    { type: "before_after", day: "الخميس", before: null, after: "الجمعة" },
+    { type: "previous_next", number: 70, previous: 69, next: null }
+  ];
+  const result = runInNewContext(match[0] + "\nquestionList(lesson);", {
+    lesson: { activities }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.equal(plain.length, 2);
+  assert.equal(plain[0].answer, undefined);
+  assert.equal(plain[1].answer, undefined);
+});
