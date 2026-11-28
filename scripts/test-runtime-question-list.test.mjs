@@ -145,3 +145,15 @@ test("creates answer keys only from valid fraction, clock, and solid-pair refere
   assert.equal(plain[3].answer, undefined);
   assert.equal(plain[4].answer, undefined);
 });
+
+
+test("provides meaningful Arabic prompts for clock and practical geometry activities", () => {
+  const helper = runtimeSource.match(/  function questionPrompt\(item\) \{[\s\S]*?\n  \}/);
+  assert.ok(helper, "questionPrompt helper must exist");
+  const readClock = runInNewContext(helper[0] + "\nquestionPrompt(item);", { item: { type: "read_clock" } });
+  const matching = runInNewContext(helper[0] + "\nquestionPrompt(item);", { item: { type: "match_solid_object" } });
+  const measure = runInNewContext(helper[0] + "\nquestionPrompt(item);", { item: { type: "measure_nonstandard" } });
+  assert.match(readClock, /اقرأ الوقت/);
+  assert.match(matching, /صِل كل شيء/);
+  assert.match(measure, /قِس طول الشيء/);
+});
