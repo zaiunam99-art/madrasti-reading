@@ -220,7 +220,7 @@
             !Array.isArray(item.data) && Number.isInteger(item.key) && item.key > 0) {
           const entries = Object.entries(item.data);
           if (entries.length && entries.every(([, amount]) =>
-              Number.isInteger(amount) && amount >= 0 && amount % item.key === 0)) {
+              Number.isInteger(amount) && amount >= 0 && amount % item.key === 0 && amount / item.key <= 30)) {
             return [{ ...item, answer: entries.map(([, amount]) => amount) }];
           }
         }
