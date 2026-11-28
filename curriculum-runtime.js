@@ -212,6 +212,13 @@
             answer: item.pairs.map(pair => pair[1])
           }];
         }
+        if (item.type === "place_value" && item.expected && typeof item.expected === "object" &&
+            Number.isInteger(item.number) && item.number >= 0 && item.number <= 99 &&
+            Number.isInteger(item.expected.tens) && item.expected.tens >= 0 && item.expected.tens <= 9 &&
+            Number.isInteger(item.expected.ones) && item.expected.ones >= 0 && item.expected.ones <= 9 &&
+            Math.floor(item.number / 10) === item.expected.tens && item.number % 10 === item.expected.ones) {
+          return [{ ...item, answer: [item.expected.tens, item.expected.ones] }];
+        }
         if (item.type === "make_number" && Array.isArray(item.answers) && item.answers.length) {
           return [{ ...item, answer: item.answers }];
         }
@@ -300,6 +307,8 @@
       case "set_clock": return "استخدم ساعة تعليمية لتمثيل الوقت المطلوب، مع وضع عقربي الساعات والدقائق في موضعيهما.";
       case "shade_fraction": return "قسّم الشكل إلى " + value("parts") + " أجزاء متساوية، ولوّن " + value("shade") + " جزءاً لتمثيل الكسر " + value("fraction") + ".";
       case "identify_fraction": return "انظر إلى الأجزاء الممثلة، ثم حدّد الكسر الذي يعبّر عن الجزء المطلوب.";
+      case "place_value": return "للعدد " + value("number") + "، اكتب رقم العشرات ثم رقم الآحاد في الخانتين المخصصتين.";
+      case "compose_number": return "كوّن عدداً من " + value("tens") + " عشرات و" + value("ones") + " آحاد، ثم اكتب العدد الناتج.";
       case "make_ten": return "استخدم تكوين العشرة لتسهيل عملية الجمع.";
       case "draw_model": return "مثّل المسألة بالرسم أو باستعمال أشياء محسوسة، ثم اشرح كيف وصلت إلى الإجابة.";
       case "build_picture_graph": case "collect_and_graph": return "نظّم البيانات في مخطط صور، ثم اقرأ النتائج وقارن بينها.";
