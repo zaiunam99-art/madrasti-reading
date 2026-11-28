@@ -1066,36 +1066,45 @@ if (q.type === "shade_fraction") {
       const status = document.createElement("p");
       status.className = "muted";
       status.setAttribute("aria-live", "polite");
-      const draw = () => {
-        rows.replaceChildren();
-        entries.forEach(([category], index) => {
-          const row = document.createElement("section");
-          row.style.border = "1px solid var(--line, #cbd5e1)";
-          row.style.borderRadius = "12px";
-          row.style.padding = "10px";
-          const heading = document.createElement("strong");
-          heading.textContent = category;
-          const symbols = document.createElement("div");
+      const updateStatus = () => {
+        status.textContent = "كل رمز يمثل " + q.key + " من البيانات.";
+      };
+      entries.forEach(([category], index) => {
+        const row = document.createElement("section");
+        row.style.border = "1px solid var(--line, #cbd5e1)";
+        row.style.borderRadius = "12px";
+        row.style.padding = "10px";
+        const heading = document.createElement("strong");
+        heading.textContent = category;
+        const symbols = document.createElement("div");
+        symbols.setAttribute("aria-live", "polite");
+        const drawSymbols = () => {
           symbols.setAttribute("aria-label", "رموز " + category + ": " + counts[index]);
           symbols.textContent = "● ".repeat(counts[index]);
           symbols.style.fontSize = "24px";
-          const controls = document.createElement("div");
-          const add = document.createElement("button");
-          add.type = "button"; add.className = "alt"; add.textContent = "إضافة رمز";
-          add.addEventListener("click", () => { counts[index] = Math.min(30, counts[index] + 1); draw(); });
-          const remove = document.createElement("button");
-          remove.type = "button"; remove.className = "alt"; remove.textContent = "حذف رمز";
-          remove.addEventListener("click", () => { counts[index] = Math.max(0, counts[index] - 1); draw(); });
-          controls.append(add, remove);
-          row.append(heading, symbols, controls);
-          rows.appendChild(row);
+        };
+        const controls = document.createElement("div");
+        const add = document.createElement("button");
+        add.type = "button"; add.className = "alt"; add.textContent = "إضافة رمز";
+        add.addEventListener("click", () => {
+          counts[index] = Math.min(30, counts[index] + 1);
+          drawSymbols();
         });
-        status.textContent = "كل رمز يمثل " + q.key + " من البيانات.";
-      };
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.className = "alt"; remove.textContent = "حذف رمز";
+        remove.addEventListener("click", () => {
+          counts[index] = Math.max(0, counts[index] - 1);
+          drawSymbols();
+        });
+        controls.append(add, remove);
+        drawSymbols();
+        row.append(heading, symbols, controls);
+        rows.appendChild(row);
+      });
       const check = document.createElement("button");
       check.type = "button"; check.textContent = "تحقق من مخطط الصور";
       check.addEventListener("click", () => submit(counts.map(count => count * q.key), check));
-      draw();
+      updateStatus();
       answers.append(status, rows, check);
       if (autoSpeak) speakQuestion(spokenQuestion);
       return;
