@@ -323,12 +323,6 @@
       case "identify_fraction": return "انظر إلى الأجزاء الممثلة، ثم حدّد الكسر الذي يعبّر عن الجزء المطلوب.";
       case "place_value": return "للعدد " + value("number") + "، اكتب رقم العشرات ثم رقم الآحاد في الخانتين المخصصتين.";
       case "compose_number": return "كوّن عدداً من " + value("tens") + " عشرات و" + value("ones") + " آحاد، ثم اكتب العدد الناتج.";
-      case "remove_objects": return "لديك " + value("start") + " أشياء، أزل منها " + value("remove") + ". كم شيئاً يبقى؟";
-      case "count_back": return "ابدأ من " + value("start") + " وعدّ إلى الخلف " + value("steps") + " خطوات. ما العدد الذي تصل إليه؟";
-      case "count_forward": return "ابدأ من " + value("start") + " وعدّ إلى الأمام " + value("steps") + " خطوات. ما العدد الذي تصل إليه؟";
-      case "number_line_add": return "ابدأ من " + value("start") + " على خط الأعداد، وتقدّم " + value("steps") + " خطوات. ما الناتج؟";
-      case "number_line_subtract": return "ابدأ من " + value("start") + " على خط الأعداد، وارجع " + value("steps") + " خطوات. ما الناتج؟";
-      case "make_ten_add": return "أوجد ناتج " + value("a") + " + " + value("b") + " باستعمال تكوين العشرة.";
       case "two_digit_add": return "أوجد ناتج جمع " + value("a") + " و" + value("b") + "، مع جمع الآحاد والعشرات كلٌّ على حدة.";
       case "two_digit_subtract": return "أوجد ناتج طرح " + value("b") + " من " + value("a") + "، مع طرح الآحاد والعشرات كلٌّ على حدة.";
       case "tens_add": return "اجمع " + value("a") + " و" + value("b") + " من العشرات الكاملة.";
