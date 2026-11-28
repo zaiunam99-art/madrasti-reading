@@ -157,3 +157,18 @@ test("provides meaningful Arabic prompts for clock and practical geometry activi
   assert.match(matching, /صِل كل شيء/);
   assert.match(measure, /قِس طول الشيء/);
 });
+
+
+test("converts number-word pairs into the existing interactive matching contract", () => {
+  const activities = [{
+    type: "match_number_words",
+    pairs: [["20", "عشرون"], ["40", "أربعون"], ["80", "ثمانون"]]
+  }];
+  const result = runInNewContext(match[0] + "\nquestionList(lesson);", { lesson: { activities } });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].type, "match_solid_object");
+  assert.equal(plain[0].q, "صِل كل عدد بالكلمة التي تمثله.");
+  assert.deepEqual(plain[0].answer, ["عشرون", "أربعون", "ثمانون"]);
+  assert.deepEqual(plain[0].pairs, activities[0].pairs);
+});
