@@ -283,7 +283,8 @@ test("converts visual quantities and picture-graph source data only when valid",
     { type: "visual_representation", quantity: 7 },
     { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 1 },
     { type: "visual_representation", quantity: 40 },
-    { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 }
+    { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 },
+    { type: "build_picture_graph", data: { "تفاح": 31 }, key: 1 }
   ];
   const result = runInNewContext(match[0] + "\nquestionList(lesson);", {
     lesson: { activities }
@@ -293,6 +294,7 @@ test("converts visual quantities and picture-graph source data only when valid",
   assert.deepEqual(plain[1].answer, [3, 2]);
   assert.equal(plain[2].answer, undefined);
   assert.equal(plain[3].answer, undefined);
+  assert.equal(plain[4].answer, undefined);
 });
 
 test("uses specific instructions for quantity representation and picture graphs", () => {
