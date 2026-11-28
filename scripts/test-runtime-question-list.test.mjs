@@ -215,3 +215,35 @@ test("provides specific prompts for place-value and number-composition activitie
   assert.match(placeValue, /العشرات/);
   assert.match(compose, /5 عشرات و3 آحاد/);
 });
+
+test("promotes only mathematically consistent expected values into scored arithmetic checks", () => {
+  const activities = [
+    { type: "remove_objects", start: 6, remove: 2, expected: 4 },
+    { type: "count_back", start: 6, steps: 2, expected: 4 },
+    { type: "count_forward", start: 9, steps: 3, expected: 12 },
+    { type: "number_line_add", start: 5, steps: 4, expected: 9 },
+    { type: "number_line_subtract", start: 13, steps: 4, expected: 9 },
+    { type: "make_ten_add", a: 9, b: 4, expected: 13 },
+    { type: "two_digit_add", a: 43, b: 26, expected: 69 },
+    { type: "two_digit_subtract", a: 58, b: 23, expected: 35 },
+    { type: "count_back", start: 6, steps: 2, expected: 5 }
+  ];
+  const result = runInNewContext(match[0] + "\nquestionList(lesson);", {
+    lesson: { activities }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.deepEqual(plain.slice(0, 8).map(item => item.answer), [4, 4, 12, 9, 9, 13, 69, 35]);
+  assert.equal(plain[8].answer, undefined);
+});
+
+test("provides specific prompts for patterns, skip-counting, comparison, and two-digit operations", () => {
+  const helperStart = runtimeSource.indexOf("  function questionPrompt(item) {");
+  const helperEnd = runtimeSource.indexOf("\n  function ", helperStart + 1);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, "questionPrompt helper must exist");
+  const helper = runtimeSource.slice(helperStart, helperEnd);
+  const prompt = item => runInNewContext(helper + "\nquestionPrompt(item);", { item });
+  assert.match(prompt({ type: "complete_pattern", sequence: [10, 20, null, 40] }), /10، 20، ؟، 40/);
+  assert.match(prompt({ type: "skip_count", start: 20, step: 2, count: 5, direction: "forward" }), /بمقدار 2/);
+  assert.match(prompt({ type: "compare_numbers", a: 36, b: 42 }), /36 و42/);
+  assert.match(prompt({ type: "two_digit_add", a: 43, b: 26 }), /43 و26/);
+});
