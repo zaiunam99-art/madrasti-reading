@@ -282,3 +282,27 @@ test("rejects mastery thresholds above the runtime-expanded assessment count", t
   assert.ok(report.errors.some(error => error.assessable === 4 &&
     error.message.includes("عدد الأسئلة القابلة للتقييم")));
 });
+
+
+test("counts custom pattern checks and validated count-and-combine activities", t => {
+  const root = makeFixture(t, {
+    lessonData: [{
+      id: "custom-runtime-assessment",
+      title: "النمط والعد",
+      objective: "هدف قابل للملاحظة",
+      bookPages: [8, 9],
+      explanation: ["شرح واضح."],
+      activities: [
+        { type: "create_pattern", prompt: "اختر لونين واصنع نمطاً.", minimumItems: 6 },
+        { type: "count_and_combine", prompt: "ضع 2 مكعبين ثم أضف 1.", expected: 3 }
+      ],
+      mastery: { requiredCorrect: 2, totalChecks: 2 }
+    }]
+  });
+  const { status, report } = runValidator(root);
+  assert.equal(status, 0, JSON.stringify(report.errors));
+  assert.equal(report.stats.activitiesWithDerivedAnswer, 1);
+  assert.equal(report.stats.activitiesWithRuntimeAssessment, 2);
+  assert.equal(report.stats.lessonsWithoutAutoAssessment, 0);
+  assert.deepEqual(report.errors, []);
+});
