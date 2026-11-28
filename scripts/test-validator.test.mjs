@@ -319,7 +319,8 @@ test("counts visual quantity and picture-graph builders only with valid source d
       activities: [
         { type: "visual_representation", quantity: 7 },
         { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 1 },
-        { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 }
+        { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 },
+        { type: "build_picture_graph", data: { "تفاح": 31 }, key: 1 }
       ],
       mastery: { requiredCorrect: 2, totalChecks: 2 }
     }]
