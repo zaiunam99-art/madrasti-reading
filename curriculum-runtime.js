@@ -212,6 +212,18 @@
             answer: item.pairs.map(pair => pair[1])
           }];
         }
+        if (item.type === "visual_representation" && Number.isInteger(item.quantity) &&
+            item.quantity >= 0 && item.quantity <= 30) {
+          return [{ ...item, answer: item.quantity }];
+        }
+        if (item.type === "build_picture_graph" && item.data && typeof item.data === "object" &&
+            !Array.isArray(item.data) && Number.isInteger(item.key) && item.key > 0) {
+          const entries = Object.entries(item.data);
+          if (entries.length && entries.every(([, amount]) =>
+              Number.isInteger(amount) && amount >= 0 && amount % item.key === 0)) {
+            return [{ ...item, answer: entries.map(([, amount]) => amount) }];
+          }
+        }
         if (item.type === "count_and_combine" && Number.isInteger(item.expected) && item.expected >= 0) {
           return [{ ...item, answer: item.expected }];
         }
@@ -337,7 +349,7 @@
       case "draw_model": return "مثّل المسألة بالرسم أو باستعمال أشياء محسوسة، ثم اشرح كيف وصلت إلى الإجابة.";
       case "build_picture_graph": case "collect_and_graph": return "نظّم البيانات في مخطط صور، ثم اقرأ النتائج وقارن بينها.";
       case "read_graph": return "اقرأ مخطط الصور، ثم أجب عن الأسئلة المتعلقة بالبيانات.";
-      case "visual_representation": return "مثّل الكمية بالرسم أو بأشياء محسوسة، ثم وضّح ما تلاحظه.";
+      case "visual_representation": return Number.isInteger(item.quantity) ? "مثّل العدد " + value("quantity") + " بأشياء منفصلة، ثم تحقق من عددها." : "مثّل الكمية بالرسم أو بأشياء محسوسة، ثم وضّح ما تلاحظه.";
       case "trace_numeral": return "تتبّع كتابة الرقم بهدوء، ثم اكتبه بنفسك.";
       case "picture_talk": return "تأمّل الصورة، واذكر ما تراه، ثم كوّن جملة تصفها.";
       case "listening": return "استمع جيداً إلى المعلم أو ولي الأمر، ثم أجب عمّا فهمته.";
@@ -1004,6 +1016,87 @@ if (q.type === "shade_fraction") {
       check.addEventListener("click", () => submit(String(shown.hour) + ":" + String(shown.minute).padStart(2, "0"), check));
       draw();
       answers.append(faceHost, status, controls, check);
+      if (autoSpeak) speakQuestion(spokenQuestion);
+      return;
+    }
+    if (q.type === "visual_representation" && Number.isInteger(q.answer)) {
+      let count = 0;
+      const status = document.createElement("p");
+      status.className = "muted";
+      status.setAttribute("aria-live", "polite");
+      const tokens = document.createElement("div");
+      tokens.style.display = "flex";
+      tokens.style.flexWrap = "wrap";
+      tokens.style.gap = "8px";
+      const draw = () => {
+        status.textContent = "عدد الأشياء التي مثّلتها: " + count + " من " + q.answer;
+        tokens.replaceChildren();
+        for (let index = 0; index < count; index++) {
+          const token = document.createElement("span");
+          token.textContent = "●";
+          token.setAttribute("aria-label", "عنصر " + (index + 1));
+          token.style.fontSize = "28px";
+          token.style.color = "#438b78";
+          tokens.appendChild(token);
+        }
+      };
+      const controls = document.createElement("div");
+      const add = document.createElement("button");
+      add.type = "button"; add.className = "alt"; add.textContent = "إضافة عنصر";
+      add.addEventListener("click", () => { count = Math.min(30, count + 1); draw(); });
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "alt"; remove.textContent = "حذف عنصر";
+      remove.addEventListener("click", () => { count = Math.max(0, count - 1); draw(); });
+      const check = document.createElement("button");
+      check.type = "button"; check.textContent = "تحقق من التمثيل";
+      check.addEventListener("click", () => submit(count, check));
+      controls.append(add, remove);
+      draw();
+      answers.append(status, tokens, controls, check);
+      if (autoSpeak) speakQuestion(spokenQuestion);
+      return;
+    }
+    if (q.type === "build_picture_graph" && Array.isArray(q.answer) &&
+        q.data && typeof q.data === "object" && Number.isInteger(q.key) && q.key > 0) {
+      const entries = Object.entries(q.data);
+      const counts = entries.map(() => 0);
+      const rows = document.createElement("div");
+      rows.style.display = "grid";
+      rows.style.gap = "12px";
+      const status = document.createElement("p");
+      status.className = "muted";
+      status.setAttribute("aria-live", "polite");
+      const draw = () => {
+        rows.replaceChildren();
+        entries.forEach(([category], index) => {
+          const row = document.createElement("section");
+          row.style.border = "1px solid var(--line, #cbd5e1)";
+          row.style.borderRadius = "12px";
+          row.style.padding = "10px";
+          const heading = document.createElement("strong");
+          heading.textContent = category;
+          const symbols = document.createElement("div");
+          symbols.setAttribute("aria-label", "رموز " + category + ": " + counts[index]);
+          symbols.textContent = "● ".repeat(counts[index]);
+          symbols.style.fontSize = "24px";
+          const controls = document.createElement("div");
+          const add = document.createElement("button");
+          add.type = "button"; add.className = "alt"; add.textContent = "إضافة رمز";
+          add.addEventListener("click", () => { counts[index] = Math.min(30, counts[index] + 1); draw(); });
+          const remove = document.createElement("button");
+          remove.type = "button"; remove.className = "alt"; remove.textContent = "حذف رمز";
+          remove.addEventListener("click", () => { counts[index] = Math.max(0, counts[index] - 1); draw(); });
+          controls.append(add, remove);
+          row.append(heading, symbols, controls);
+          rows.appendChild(row);
+        });
+        status.textContent = "كل رمز يمثل " + q.key + " من البيانات.";
+      };
+      const check = document.createElement("button");
+      check.type = "button"; check.textContent = "تحقق من مخطط الصور";
+      check.addEventListener("click", () => submit(counts.map(count => count * q.key), check));
+      draw();
+      answers.append(status, rows, check);
       if (autoSpeak) speakQuestion(spokenQuestion);
       return;
     }
