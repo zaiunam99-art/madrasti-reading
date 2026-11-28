@@ -50,6 +50,14 @@ function runtimeAssessmentCount(item) {
     if (nested) return nested;
   }
   if (item.type === "create_pattern") return 1;
+  if (item.type === "visual_representation" && Number.isInteger(item.quantity) &&
+      item.quantity >= 0 && item.quantity <= 30) return 1;
+  if (item.type === "build_picture_graph" && item.data && typeof item.data === "object" &&
+      !Array.isArray(item.data) && Number.isInteger(item.key) && item.key > 0) {
+    const entries = Object.entries(item.data);
+    if (entries.length && entries.every(([, amount]) =>
+        Number.isInteger(amount) && amount >= 0 && amount % item.key === 0)) return 1;
+  }
   if (item.type === "count_and_combine" && Number.isInteger(item.expected) && item.expected >= 0) return 1;
   if (item.type === "shade_fraction" && Number.isInteger(item.parts) && item.parts >= 2 &&
       Number.isInteger(item.shade) && item.shade >= 0 && item.shade <= item.parts) return 1;
