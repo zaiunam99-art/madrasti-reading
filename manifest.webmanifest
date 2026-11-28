@@ -7,14 +7,14 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#fffaf2",
-  "theme_color": "#6755d5",
-  "description": "منصة تعليمية موحدة للطالب والأسرة",
+  "theme_color": "#176b55",
+  "description": "تطبيق تعليمي تفاعلي للطالب مع إعدادات الأسرة المحمية برمز محلي.",
   "icons": [
     {
       "src": "/student-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "id": "/index.html"
