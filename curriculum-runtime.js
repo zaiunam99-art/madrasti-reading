@@ -203,6 +203,15 @@
             item.pairs.every(pair => Array.isArray(pair) && pair.length === 2)) {
           return [{ ...item, answer: item.pairs.map(pair => pair[1]) }];
         }
+        if (item.type === "match_number_words" && Array.isArray(item.pairs) && item.pairs.length &&
+            item.pairs.every(pair => Array.isArray(pair) && pair.length === 2)) {
+          return [{
+            ...item,
+            type: "match_solid_object",
+            q: item.q || "صِل كل عدد بالكلمة التي تمثله.",
+            answer: item.pairs.map(pair => pair[1])
+          }];
+        }
         if (item.type === "make_number" && Array.isArray(item.answers) && item.answers.length) {
           return [{ ...item, answer: item.answers }];
         }
@@ -286,6 +295,7 @@
       case "read_clock": return "اقرأ الوقت الذي تشير إليه عقارب الساعة، ثم اكتب الإجابة.";
       case "clock_reading": return "تدرّب على قراءة الساعة التعليمية، ثم اكتب الوقت الذي تشير إليه.";
       case "match_solid_object": return "صِل كل شيء بالمجسم الهندسي الذي يشبهه.";
+      case "match_number_words": return "صِل كل عدد بالكلمة التي تمثله.";
       case "measure_nonstandard": return "قِس طول الشيء باستعمال وحدات متساوية، ثم سجّل عدد الوحدات.";
       case "set_clock": return "استخدم ساعة تعليمية لتمثيل الوقت المطلوب، مع وضع عقربي الساعات والدقائق في موضعيهما.";
       case "shade_fraction": return "قسّم الشكل إلى " + value("parts") + " أجزاء متساوية، ولوّن " + value("shade") + " جزءاً لتمثيل الكسر " + value("fraction") + ".";
