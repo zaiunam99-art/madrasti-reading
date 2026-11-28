@@ -201,12 +201,12 @@ test("matches real grade-one number-word and place-value curriculum records", ()
 });
 
 test("provides specific prompts for place-value and number-composition activities", () => {
-  const helper = runtimeSource.match(/  function questionPrompt\\(item\\) \\{[\\s\\S]*?\\n  \\}/);
+  const helper = runtimeSource.match(/  function questionPrompt\(item\) \{[\s\S]*?\n  \}/);
   assert.ok(helper, "questionPrompt helper must exist");
-  const placeValue = runInNewContext(helper[0] + "\\nquestionPrompt(item);", {
+  const placeValue = runInNewContext(helper[0] + "\nquestionPrompt(item);", {
     item: { type: "place_value", number: 42 }
   });
-  const compose = runInNewContext(helper[0] + "\\nquestionPrompt(item);", {
+  const compose = runInNewContext(helper[0] + "\nquestionPrompt(item);", {
     item: { type: "compose_number", tens: 5, ones: 3 }
   });
   assert.match(placeValue, /42/);
