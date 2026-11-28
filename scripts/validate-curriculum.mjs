@@ -56,7 +56,7 @@ function runtimeAssessmentCount(item) {
       !Array.isArray(item.data) && Number.isInteger(item.key) && item.key > 0) {
     const entries = Object.entries(item.data);
     if (entries.length && entries.every(([, amount]) =>
-        Number.isInteger(amount) && amount >= 0 && amount % item.key === 0)) return 1;
+        Number.isInteger(amount) && amount >= 0 && amount % item.key === 0 && amount / item.key <= 30)) return 1;
   }
   if (item.type === "count_and_combine" && Number.isInteger(item.expected) && item.expected >= 0) return 1;
   if (item.type === "shade_fraction" && Number.isInteger(item.parts) && item.parts >= 2 &&
