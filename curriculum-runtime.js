@@ -212,6 +212,9 @@
             answer: item.pairs.map(pair => pair[1])
           }];
         }
+        if (item.type === "count_and_combine" && Number.isInteger(item.expected) && item.expected >= 0) {
+          return [{ ...item, answer: item.expected }];
+        }
         const arithmeticExpected = {
           remove_objects: Number.isInteger(item.start) && Number.isInteger(item.remove) && item.remove >= 0 && item.remove <= item.start ? item.start - item.remove : null,
           count_back: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 && item.steps <= item.start ? item.start - item.steps : null,
@@ -794,6 +797,11 @@ if (q.type === "shade_fraction") {
         }
         const valid = isAlternatingPattern(pattern, minimumItems);
         if (valid) {
+          if (!resolved.has(questionIndex)) {
+            resolved.add(questionIndex);
+            assessedCount++;
+          }
+          score++;
           feedback.textContent = "رائع! أنشأت نمطاً صحيحاً يتكرر بانتظام. ⭐";
           feedback.style.color = "var(--g)";
           check.disabled = true;
