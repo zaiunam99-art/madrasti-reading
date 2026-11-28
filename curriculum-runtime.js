@@ -1018,7 +1018,21 @@ if (q.type === "shade_fraction") {
       makeControl("إنقاص الساعة", () => { shown.hour = (shown.hour + 10) % 12 + 1; });
       makeControl("زيادة الدقائق 5", () => {
         shown.minute = (shown.minute + 5) % 60;
-        if    if (q.type === "identify_fraction" && typeof q.answer === "string") {
+        if (shown.minute === 0) shown.hour = shown.hour % 12 + 1;
+      });
+      makeControl("إنقاص الدقائق 5", () => {
+        shown.minute = (shown.minute + 55) % 60;
+        if (shown.minute === 55) shown.hour = (shown.hour + 10) % 12 + 1;
+      });
+      const check = document.createElement("button");
+      check.type = "button"; check.textContent = "تحقق من الساعة";
+      check.addEventListener("click", () => submit(String(shown.hour) + ":" + String(shown.minute).padStart(2, "0"), check));
+      draw();
+      answers.append(faceHost, status, controls, check);
+      if (autoSpeak) speakQuestion(spokenQuestion);
+      return;
+    }
+    if (q.type === "identify_fraction" && typeof q.answer === "string") {
       const fraction = fractionParts(q);
       if (fraction) {
         const pieces = document.createElement("div");
@@ -1081,20 +1095,6 @@ if (q.type === "shade_fraction") {
         submit(values, check);
       });
       answers.appendChild(check);
-      if (autoSpeak) speakQuestion(spokenQuestion);
-      return;
-    }
- (shown.minute === 0) shown.hour = shown.hour % 12 + 1;
-      });
-      makeControl("إنقاص الدقائق 5", () => {
-        shown.minute = (shown.minute + 55) % 60;
-        if (shown.minute === 55) shown.hour = (shown.hour + 10) % 12 + 1;
-      });
-      const check = document.createElement("button");
-      check.type = "button"; check.textContent = "تحقق من الساعة";
-      check.addEventListener("click", () => submit(String(shown.hour) + ":" + String(shown.minute).padStart(2, "0"), check));
-      draw();
-      answers.append(faceHost, status, controls, check);
       if (autoSpeak) speakQuestion(spokenQuestion);
       return;
     }
