@@ -239,13 +239,13 @@
         if (item.type === "fact_family" && Array.isArray(item.facts) && item.facts.length) {
           return [{ ...item, answer: item.facts }];
         }
-        if (item.type === "before_after" && item.before !== undefined && item.after !== undefined) {
+        if (item.type === "before_after" && item.before != null && item.after != null) {
           return [
             { ...item, q: "ما اليوم الذي يسبق " + String(item.day || "هذا اليوم") + "؟", answer: item.before },
             { ...item, q: "ما اليوم الذي يلي " + String(item.day || "هذا اليوم") + "؟", answer: item.after }
           ];
         }
-        if (item.type === "previous_next" && item.previous !== undefined && item.next !== undefined) {
+        if (item.type === "previous_next" && item.previous != null && item.next != null) {
           return [
             { ...item, q: "ما العدد السابق للعدد " + String(item.number) + "؟", answer: item.previous },
             { ...item, q: "ما العدد التالي للعدد " + String(item.number) + "؟", answer: item.next }
