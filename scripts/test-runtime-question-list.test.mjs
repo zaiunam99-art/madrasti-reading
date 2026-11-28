@@ -332,8 +332,8 @@ test("parses valid fraction keys with Arabic digits and rejects malformed fracti
 });
 
 test("renders dedicated fraction and labeled place-value interfaces", () => {
-  assert.match(runtimeSource, /q\\.type === "identify_fraction"/);
-  assert.match(runtimeSource, /q\\.type === "place_value"/);
+  assert.ok(runtimeSource.includes('q.type === "identify_fraction"'));
+  assert.ok(runtimeSource.includes('q.type === "place_value"'));
   assert.match(runtimeSource, /رقم العشرات/);
   assert.match(runtimeSource, /رقم الآحاد/);
 });
