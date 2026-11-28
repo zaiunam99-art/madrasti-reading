@@ -262,3 +262,17 @@ test("does not score before/after converters when a reference value is null", ()
   assert.equal(plain[0].answer, undefined);
   assert.equal(plain[1].answer, undefined);
 });
+
+
+test("uses explicit nonnegative expected values for count-and-combine activities", () => {
+  const activities = [
+    { type: "count_and_combine", prompt: "ضع 2 من المكعبات، ثم أضف 1. كم أصبح لديك؟", expected: 3 },
+    { type: "count_and_combine", prompt: "نشاط ببيانات غير صالحة.", expected: -1 }
+  ];
+  const result = runInNewContext(match[0] + "\nquestionList(lesson);", {
+    lesson: { activities }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.equal(plain[0].answer, 3);
+  assert.equal(plain[1].answer, undefined);
+});
