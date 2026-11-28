@@ -172,3 +172,30 @@ test("converts number-word pairs into the existing interactive matching contract
   assert.deepEqual(plain[0].answer, ["عشرون", "أربعون", "ثمانون"]);
   assert.deepEqual(plain[0].pairs, activities[0].pairs);
 });
+
+test("converts valid place-value references and rejects inconsistent digit keys", () => {
+  const valid = { type: "place_value", number: 42, expected: { tens: 4, ones: 2 } };
+  const invalid = { type: "place_value", number: 42, expected: { tens: 3, ones: 2 } };
+  const result = runInNewContext(match[0] + "\\nquestionList(lesson);", {
+    lesson: { activities: [valid, invalid] }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.deepEqual(plain[0].answer, [4, 2]);
+  assert.equal(plain[1].answer, undefined);
+});
+
+test("matches real grade-one number-word and place-value curriculum records", () => {
+  const data = JSON.parse(readFileSync(resolve(here,
+    "../curriculum/grade-1/math-2025-2026/lessons/chapter-08-lessons-01-07.json"), "utf8"));
+  const numberLesson = data.lessons.find(item => item.title === "قراءة وكتابة العشرات الكاملة حتى 90");
+  const numberWords = numberLesson.activities.find(item => item.type === "match_number_words");
+  const placeLesson = data.lessons.find(item => item.title === "الأعداد حتى 99: الآحاد والعشرات");
+  const placeValue = placeLesson.activities.find(item => item.type === "place_value");
+  const result = runInNewContext(match[0] + "\\nquestionList(lesson);", {
+    lesson: { activities: [numberWords, placeValue] }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.equal(plain[0].type, "match_solid_object");
+  assert.deepEqual(plain[0].answer, ["عشرون", "أربعون", "ثمانون"]);
+  assert.deepEqual(plain[1].answer, [4, 2]);
+});
