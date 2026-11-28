@@ -229,3 +229,56 @@ test("counts embedded answer references separately from the runtime answer field
   assert.equal(report.stats.activitiesWithoutAnswer, 3);
   assert.equal(report.stats.activitiesWithEmbeddedReference, 2);
 });
+
+
+test("counts runtime-derived and expanded questions for lesson mastery", t => {
+  const root = makeFixture(t, {
+    lessonData: [{
+      id: "runtime-derived-assessment",
+      title: "تقييم بمفاتيح مشتقة",
+      objective: "هدف قابل للملاحظة",
+      bookPages: [8, 9],
+      explanation: ["شرح واضح."],
+      activities: [
+        { type: "count_back", start: 6, steps: 2, expected: 4 },
+        { type: "before_after", day: "الخميس", before: "الأربعاء", after: "الجمعة" },
+        { type: "read_graph", data: { "قطط": 3 }, questions: [
+          { q: "كم عدد القطط؟", answer: 3 },
+          { q: "ما الفئة المعروضة؟", answer: "قطط" }
+        ] },
+        { type: "place_value", number: 42, expected: { tens: 4, ones: 2 } },
+        { type: "count_back", start: 6, steps: 2, expected: 5 }
+      ],
+      mastery: { requiredCorrect: 3, totalChecks: 6 }
+    }]
+  });
+  const { status, report } = runValidator(root);
+  assert.equal(status, 0, JSON.stringify(report.errors));
+  assert.equal(report.stats.activitiesWithDerivedAnswer, 4);
+  assert.equal(report.stats.lessonsWithoutAutoAssessment, 0);
+  assert.deepEqual(report.errors, []);
+});
+
+test("rejects mastery thresholds above the runtime-expanded assessment count", t => {
+  const root = makeFixture(t, {
+    lessonData: [{
+      id: "runtime-derived-mastery-limit",
+      title: "حد التقييم",
+      objective: "هدف قابل للملاحظة",
+      bookPages: [8, 9],
+      explanation: ["شرح واضح."],
+      activities: [
+        { type: "before_after", day: "الخميس", before: "الأربعاء", after: "الجمعة" },
+        { type: "read_graph", data: { "قطط": 3 }, questions: [
+          { q: "كم عدد القطط؟", answer: 3 },
+          { q: "ما الفئة المعروضة؟", answer: "قطط" }
+        ] }
+      ],
+      mastery: { requiredCorrect: 2, totalChecks: 5 }
+    }]
+  });
+  const { status, report } = runValidator(root);
+  assert.equal(status, 1);
+  assert.ok(report.errors.some(error => error.assessable === 4 &&
+    error.message.includes("عدد الأسئلة القابلة للتقييم")));
+});
