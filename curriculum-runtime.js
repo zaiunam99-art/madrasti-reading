@@ -481,6 +481,19 @@
     speechSynthesis.speak(utterance);
   }
   let current = null, questionIndex = 0, score = 0, assessedCount = 0, answered = new Set(), resolved = new Set(), utterance = null;
+  function fractionParts(item) {
+    const normalizeDigits = value => String(value ?? "")
+      .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+      .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit));
+    const match = normalizeDigits(item?.answer).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (!match) return null;
+    const numerator = Number(match[1]);
+    const denominator = Number(match[2]);
+    if (!Number.isInteger(numerator) || !Number.isInteger(denominator) ||
+        denominator < 2 || denominator > 12 || numerator < 1 || numerator > denominator) return null;
+    return { numerator, denominator };
+  }
+
   function renderQuestion(autoSpeak = true) {
     cancelSpeech();
     setTeacherMood("ready", "هيا نكتشف الإجابة معاً! ✨");
@@ -1005,7 +1018,73 @@ if (q.type === "shade_fraction") {
       makeControl("إنقاص الساعة", () => { shown.hour = (shown.hour + 10) % 12 + 1; });
       makeControl("زيادة الدقائق 5", () => {
         shown.minute = (shown.minute + 5) % 60;
-        if (shown.minute === 0) shown.hour = shown.hour % 12 + 1;
+        if    if (q.type === "identify_fraction" && typeof q.answer === "string") {
+      const fraction = fractionParts(q);
+      if (fraction) {
+        const pieces = document.createElement("div");
+        pieces.style.display = "grid";
+        pieces.style.gridTemplateColumns = "repeat(" + Math.min(fraction.denominator, 4) + ", minmax(44px, 1fr))";
+        pieces.style.gap = "7px";
+        pieces.style.maxWidth = "340px";
+        pieces.style.margin = "12px auto";
+        for (let index = 0; index < fraction.denominator; index++) {
+          const piece = document.createElement("span");
+          const shaded = index < fraction.numerator;
+          piece.textContent = shaded ? "■" : "□";
+          piece.setAttribute("aria-label", shaded ? "جزء مظلل" : "جزء غير مظلل");
+          piece.style.fontSize = "32px";
+          piece.style.textAlign = "center";
+          piece.style.padding = "8px";
+          piece.style.border = "1px solid var(--line, #cbd5e1)";
+          piece.style.borderRadius = "8px";
+          piece.style.background = shaded ? "#f4c76f" : "#fff";
+          pieces.appendChild(piece);
+        }
+        const input = document.createElement("input");
+        input.type = "text"; input.inputMode = "text";
+        input.placeholder = "اكتب الكسر، مثل 1/2";
+        input.setAttribute("aria-label", "اكتب الكسر الذي يمثله الشكل");
+        const check = document.createElement("button");
+        check.type = "button"; check.textContent = "تحقق من الكسر";
+        check.addEventListener("click", () => {
+          if (!input.value.trim()) { feedback.textContent = "اكتب الكسر أولاً."; return; }
+          submit(input.value, check);
+        });
+        input.addEventListener("keydown", event => { if (event.key === "Enter") check.click(); });
+        answers.append(pieces, input, check);
+        if (autoSpeak) speakQuestion(spokenQuestion);
+        return;
+      }
+    }
+    if (q.type === "place_value" && Array.isArray(q.answer) && q.answer.length === 2) {
+      const labels = ["رقم العشرات", "رقم الآحاد"];
+      const inputs = q.answer.map((_, index) => {
+        const label = document.createElement("label");
+        label.style.display = "grid";
+        label.style.gap = "6px";
+        label.style.maxWidth = "240px";
+        const caption = document.createElement("span");
+        caption.textContent = labels[index];
+        const input = document.createElement("input");
+        input.type = "text"; input.inputMode = "numeric";
+        input.placeholder = labels[index];
+        input.setAttribute("aria-label", labels[index]);
+        label.append(caption, input);
+        answers.appendChild(label);
+        return input;
+      });
+      const check = document.createElement("button");
+      check.type = "button"; check.textContent = "تحقق من القيمة المكانية";
+      check.addEventListener("click", () => {
+        const values = inputs.map(input => input.value.trim());
+        if (values.some(value => !value)) { feedback.textContent = "أكمل خانتي العشرات والآحاد أولاً."; return; }
+        submit(values, check);
+      });
+      answers.appendChild(check);
+      if (autoSpeak) speakQuestion(spokenQuestion);
+      return;
+    }
+ (shown.minute === 0) shown.hour = shown.hour % 12 + 1;
       });
       makeControl("إنقاص الدقائق 5", () => {
         shown.minute = (shown.minute + 55) % 60;
