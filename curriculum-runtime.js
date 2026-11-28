@@ -283,7 +283,10 @@
       case "make_ten_add": return "أوجد ناتج " + value("a") + " + " + value("b") + " باستعمال استراتيجية تكوين العشرة.";
       case "before_after": return "اليوم هو " + value("day") + ". ما اليوم الذي يسبقه وما اليوم الذي يليه؟";
       case "sequence_days": return "رتّب أيام الأسبوع ترتيباً صحيحاً، وابدأ بيوم السبت.";
-      case "read_clock": case "clock_reading": return "تدرّب على قراءة الساعة التعليمية، ثم اكتب الوقت الذي تشير إليه.";
+      case "read_clock": return "اقرأ الوقت الذي تشير إليه عقارب الساعة، ثم اكتب الإجابة.";
+      case "clock_reading": return "تدرّب على قراءة الساعة التعليمية، ثم اكتب الوقت الذي تشير إليه.";
+      case "match_solid_object": return "صِل كل شيء بالمجسم الهندسي الذي يشبهه.";
+      case "measure_nonstandard": return "قِس طول الشيء باستعمال وحدات متساوية، ثم سجّل عدد الوحدات.";
       case "set_clock": return "استخدم ساعة تعليمية لتمثيل الوقت المطلوب، مع وضع عقربي الساعات والدقائق في موضعيهما.";
       case "shade_fraction": return "قسّم الشكل إلى " + value("parts") + " أجزاء متساوية، ولوّن " + value("shade") + " جزءاً لتمثيل الكسر " + value("fraction") + ".";
       case "identify_fraction": return "انظر إلى الأجزاء الممثلة، ثم حدّد الكسر الذي يعبّر عن الجزء المطلوب.";
@@ -835,6 +838,54 @@ if (q.type === "shade_fraction") {
       answers.appendChild(next);
     };
     if (q.type === "trace_numeral" || q.type === "create_pattern" || q.type === "shade_fraction") {
+      if (autoSpeak) speakQuestion(spokenQuestion);
+      return;
+    }
+    if (q.type === "measure_nonstandard") {
+      let units = 0;
+      const count = document.createElement("p");
+      count.className = "muted";
+      count.setAttribute("aria-live", "polite");
+      const blocks = document.createElement("div");
+      blocks.style.display = "flex"; blocks.style.flexWrap = "wrap"; blocks.style.gap = "5px";
+      const drawUnits = () => {
+        count.textContent = "عدد الوحدات المتساوية: " + units;
+        blocks.replaceChildren();
+        for (let i = 0; i < units; i++) {
+          const block = document.createElement("span");
+          block.textContent = "■";
+          block.setAttribute("aria-label", "وحدة قياس " + (i + 1));
+          block.style.fontSize = "30px"; block.style.color = "#438b78";
+          blocks.appendChild(block);
+        }
+      };
+      const add = document.createElement("button");
+      add.type = "button"; add.className = "alt"; add.textContent = "إضافة وحدة";
+      add.addEventListener("click", () => { units = Math.min(30, units + 1); drawUnits(); });
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "alt"; remove.textContent = "حذف وحدة";
+      remove.addEventListener("click", () => { units = Math.max(0, units - 1); drawUnits(); });
+      const complete = document.createElement("button");
+      complete.type = "button"; complete.textContent = "أنهيت القياس";
+      complete.addEventListener("click", () => {
+        feedback.textContent = units > 0
+          ? "أحسنت! سجّلت طول الشيء باستعمال " + units + " وحدات متساوية. ⭐"
+          : "يمكنك إجراء القياس أولاً، ثم تسجيل عدد الوحدات.";
+        if (units > 0) {
+          feedback.style.color = "var(--g)";
+          setTeacherMood("happy", "رائع! لقد استخدمت وحدات قياس متساوية.");
+          add.disabled = true; remove.disabled = true; complete.disabled = true;
+          const next = document.createElement("button");
+          next.type = "button"; next.className = "alt";
+          next.textContent = questionIndex < qs.length - 1 ? "الانتقال إلى النشاط التالي ←" : "الانتقال إلى نهاية الدرس";
+          next.addEventListener("click", () => { questionIndex++; renderQuestion(); });
+          answers.appendChild(next);
+        } else {
+          feedback.style.color = "#a45a22";
+        }
+      });
+      drawUnits();
+      answers.append(count, blocks, add, remove, complete);
       if (autoSpeak) speakQuestion(spokenQuestion);
       return;
     }
