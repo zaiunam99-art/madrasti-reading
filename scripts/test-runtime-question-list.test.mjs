@@ -276,3 +276,37 @@ test("uses explicit nonnegative expected values for count-and-combine activities
   assert.equal(plain[0].answer, 3);
   assert.equal(plain[1].answer, undefined);
 });
+
+
+test("converts visual quantities and picture-graph source data only when valid", () => {
+  const activities = [
+    { type: "visual_representation", quantity: 7 },
+    { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 1 },
+    { type: "visual_representation", quantity: 40 },
+    { type: "build_picture_graph", data: { "تفاح": 3, "موز": 2 }, key: 2 }
+  ];
+  const result = runInNewContext(match[0] + "\nquestionList(lesson);", {
+    lesson: { activities }
+  });
+  const plain = JSON.parse(JSON.stringify(result));
+  assert.equal(plain[0].answer, 7);
+  assert.deepEqual(plain[1].answer, [3, 2]);
+  assert.equal(plain[2].answer, undefined);
+  assert.equal(plain[3].answer, undefined);
+});
+
+test("uses specific instructions for quantity representation and picture graphs", () => {
+  const helperStart = runtimeSource.indexOf("  function questionPrompt(item) {");
+  const helperEnd = runtimeSource.indexOf("\n  function ", helperStart + 1);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const helper = runtimeSource.slice(helperStart, helperEnd);
+  const visual = runInNewContext(helper + "\nquestionPrompt(item);", {
+    item: { type: "visual_representation", quantity: 7 }
+  });
+  const graph = runInNewContext(helper + "\nquestionPrompt(item);", {
+    item: { type: "build_picture_graph" }
+  });
+  assert.match(visual, /7/);
+  assert.match(visual, /أشياء منفصلة/);
+  assert.match(graph, /مخطط صور/);
+});
