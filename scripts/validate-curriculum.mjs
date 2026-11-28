@@ -18,7 +18,7 @@ const generatedPromptTypes = new Set([
   "skip_count", "compare_numbers", "previous_next", "order_numbers", "tens_add",
   "tens_subtract", "two_digit_add", "two_digit_subtract"
 ]);
-const stats = { jsonFiles: 0, lessons: 0, answerChecks: 0, unitsOrChapters: 0, indexFiles: 0, linkedLessonFiles: 0, sequenceChecks: 0, masteryConfigured: 0, lessonsWithoutAutoAssessment: 0, lessonsWithoutExplanation: 0, lessonsWithoutActivities: 0, lessonsWithoutQuiz: 0, lessonsWithoutBookPages: 0, lessonsUsingPrintedPages: 0, lessonsUsingTeacherScript: 0, lessonsWithoutObjective: 0, lessonsWithoutExamples: 0, activityTypes: {}, activitiesWithAnswer: 0, activitiesWithoutAnswer: 0, activitiesWithOptions: 0, activitiesWithoutPrompt: 0, activitiesUsingFallbackText: 0, activitiesUsingGeneratedPrompt: 0, activitiesUsingGenericFallback: 0, activitiesWithEmbeddedReference: 0, activitiesWithoutDisplayText: 0, activitiesWithoutType: 0, duplicateLessonOrders: 0, indexGroups: 0, groupsWithoutTitle: 0, groupsWithoutSourcePages: 0, groupsWithoutLinkedLessons: 0, indexesWithoutSourceTitle: 0, indexesWithoutSourcePageCount: 0, duplicateIndexGroupNumbers: 0 };
+const stats = { jsonFiles: 0, lessons: 0, answerChecks: 0, unitsOrChapters: 0, indexFiles: 0, linkedLessonFiles: 0, sequenceChecks: 0, masteryConfigured: 0, lessonsWithoutAutoAssessment: 0, lessonsWithoutExplanation: 0, lessonsWithoutActivities: 0, lessonsWithoutQuiz: 0, lessonsWithoutBookPages: 0, lessonsUsingPrintedPages: 0, lessonsUsingTeacherScript: 0, lessonsWithoutObjective: 0, lessonsWithoutExamples: 0, activityTypes: {}, activitiesWithAnswer: 0, activitiesWithoutAnswer: 0, activitiesWithOptions: 0, activitiesWithoutPrompt: 0, activitiesUsingFallbackText: 0, activitiesUsingGeneratedPrompt: 0, activitiesUsingGenericFallback: 0, activitiesWithEmbeddedReference: 0, activitiesWithDerivedAnswer: 0, activitiesWithoutDisplayText: 0, activitiesWithoutType: 0, duplicateLessonOrders: 0, indexGroups: 0, groupsWithoutTitle: 0, groupsWithoutSourcePages: 0, groupsWithoutLinkedLessons: 0, indexesWithoutSourceTitle: 0, indexesWithoutSourcePageCount: 0, duplicateIndexGroupNumbers: 0 };
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -40,6 +40,48 @@ function optionsOf(choices) {
     }
     return [String(choice)];
   }).flat();
+}
+
+function runtimeAssessmentCount(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return 0;
+  if (item.type === "read_graph" && Array.isArray(item.questions)) {
+    const nested = item.questions.filter(question => question && typeof question === "object" &&
+      !Array.isArray(question) && question.answer !== undefined && question.answer !== null).length;
+    if (nested) return nested;
+  }
+  if (item.type === "shade_fraction" && Number.isInteger(item.parts) && item.parts >= 2 &&
+      Number.isInteger(item.shade) && item.shade >= 0 && item.shade <= item.parts) return 1;
+  if (item.type === "set_clock" && Number.isInteger(item.hour) && item.hour >= 1 && item.hour <= 12 &&
+      Number.isInteger(item.minute) && item.minute >= 0 && item.minute < 60) return 1;
+  if (["match_solid_object", "match_number_words"].includes(item.type) &&
+      Array.isArray(item.pairs) && item.pairs.length &&
+      item.pairs.every(pair => Array.isArray(pair) && pair.length === 2)) return 1;
+  if (item.type === "make_number" && Array.isArray(item.answers) && item.answers.length) return 1;
+  if (item.type === "fact_family" && Array.isArray(item.facts) && item.facts.length) return 1;
+  if (item.type === "before_after" && item.before != null && item.after != null) return 2;
+  if (item.type === "previous_next" && item.previous != null && item.next != null) return 2;
+  if (item.type === "double_plus_minus_one" && item.answers && typeof item.answers === "object") {
+    return ["less", "double", "more"].filter(key => item.answers[key] != null).length;
+  }
+  if (item.type === "order_numbers" && Array.isArray(item.ascending) && item.ascending.length) return 1;
+  if (item.type === "place_value" && item.expected && typeof item.expected === "object" &&
+      Number.isInteger(item.number) && item.number >= 0 && item.number <= 99 &&
+      Number.isInteger(item.expected.tens) && item.expected.tens >= 0 && item.expected.tens <= 9 &&
+      Number.isInteger(item.expected.ones) && item.expected.ones >= 0 && item.expected.ones <= 9 &&
+      Math.floor(item.number / 10) === item.expected.tens && item.number % 10 === item.expected.ones) return 1;
+  const expected = {
+    remove_objects: Number.isInteger(item.start) && Number.isInteger(item.remove) && item.remove >= 0 && item.remove <= item.start ? item.start - item.remove : null,
+    count_back: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 && item.steps <= item.start ? item.start - item.steps : null,
+    count_forward: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 ? item.start + item.steps : null,
+    number_line_add: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 ? item.start + item.steps : null,
+    number_line_subtract: Number.isInteger(item.start) && Number.isInteger(item.steps) && item.steps >= 0 && item.steps <= item.start ? item.start - item.steps : null,
+    make_ten_add: Number.isInteger(item.a) && Number.isInteger(item.b) ? item.a + item.b : null,
+    two_digit_add: Number.isInteger(item.a) && Number.isInteger(item.b) && item.a >= 0 && item.a <= 99 && item.b >= 0 && item.b <= 99 ? item.a + item.b : null,
+    two_digit_subtract: Number.isInteger(item.a) && Number.isInteger(item.b) && item.a >= item.b && item.a <= 99 && item.b >= 0 ? item.a - item.b : null
+  };
+  if (Object.hasOwn(expected, item.type) && Number.isInteger(item.expected) &&
+      Number.isInteger(expected[item.type]) && expected[item.type] === item.expected) return 1;
+  return Object.hasOwn(item, "answer") && item.answer != null ? 1 : 0;
 }
 
 function inspect(node, file, path = "root") {
@@ -276,8 +318,8 @@ for (const file of files) {
       warnings.push({ file: relative(".", file), lesson: lesson.id || index,
         message: "الدرس بلا أنشطة؛ قد لا يقدم ممارسة تفاعلية كافية" });
     }
-    const hasAssessableActivity = Array.isArray(lesson.activities) && lesson.activities.some(item =>
-      item && typeof item === "object" && Object.hasOwn(item, "answer") && item.answer !== undefined && item.answer !== null);
+    const hasAssessableActivity = Array.isArray(lesson.activities) &&
+      lesson.activities.some(item => runtimeAssessmentCount(item) > 0);
     if ((!Array.isArray(lesson.quiz) || lesson.quiz.length === 0) && !hasAssessableActivity) {
       stats.lessonsWithoutQuiz++;
       warnings.push({ file: relative(".", file), lesson: lesson.id || index,
@@ -311,6 +353,9 @@ for (const file of files) {
       } else {
         stats.activitiesWithoutAnswer++;
       }
+      if (!(Object.hasOwn(activity, "answer") && activity.answer != null) && runtimeAssessmentCount(activity) > 0) {
+        stats.activitiesWithDerivedAnswer++;
+      }
       if (Array.isArray(activity.choices) || Array.isArray(activity.options)) stats.activitiesWithOptions++;
       if (["answers", "facts", "before", "after", "ascending", "expected", "goal", "questions"].some(key => Object.hasOwn(activity, key))) stats.activitiesWithEmbeddedReference++;
       if (![activity.q, activity.prompt, activity.question, activity.instruction, activity.task]
@@ -335,8 +380,7 @@ for (const file of files) {
     const assessable = [
       ...(Array.isArray(lesson.activities) ? lesson.activities : []),
       ...(Array.isArray(lesson.quiz) ? lesson.quiz : [])
-    ].filter(item => item && typeof item === "object" &&
-      Object.hasOwn(item, "answer") && item.answer !== undefined && item.answer !== null).length;
+    ].reduce((total, item) => total + runtimeAssessmentCount(item), 0);
     if (!assessable) {
       stats.lessonsWithoutAutoAssessment++;
       warnings.push({ file: relative(".", file), lesson: lesson.id || index,
