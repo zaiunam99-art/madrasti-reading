@@ -130,23 +130,109 @@ button.alt:hover{box-shadow:0 5px 0 #dcd5f5}
 .path-dot{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eeeaff;color:#6252c7;font-weight:900;border:2px solid #ddd5ff}
 .path-dot.done{background:#dff9ee;color:#16876e;border-color:#a8e9d0}
 @media(max-width:600px){.game-hero{padding:14px}.game-stat{font-size:12px}.cards{gap:11px}.card{padding:14px}}
+
+/* تحسينات الإتاحة والتنقل بلوحة المفاتيح */
+.skip-link{position:fixed;z-index:100;top:10px;right:10px;transform:translateY(-160%);padding:10px 16px;border-radius:12px;background:#fff;color:#123f32;border:3px solid #f2bd4d;font-weight:900;box-shadow:0 4px 14px #173d3026}
+.skip-link:focus{transform:translateY(0);outline:3px solid #173d30;outline-offset:3px}
+:where(a,button,select,input,textarea,[tabindex]):focus-visible{outline:3px solid #8a4fd6;outline-offset:3px}
+button:focus-visible{box-shadow:0 0 0 5px #8a4fd633,0 4px 0 #0d4939}
+@media(forced-colors:active){.skip-link{border:2px solid LinkText}.reward-progress-track{border:1px solid CanvasText}.reward-progress-track span{background:Highlight}}
+
+/* إعادة بناء بوابة الطالب: مشهد تعليمي مصوّر بدلاً من بطاقة تسجيل تقليدية */
+#studentGate.panel{padding:clamp(18px,3vw,34px);border:0;border-radius:34px;background:linear-gradient(135deg,#fff 0%,#f5f0ff 48%,#e9fbf5 100%);box-shadow:0 22px 55px #5543a01a;overflow:hidden}
+.game-gate{display:grid;grid-template-columns:minmax(260px,.88fr) minmax(300px,1.12fr);align-items:center;gap:22px;text-align:right;min-height:510px;padding:8px!important}
+.gate-copy{position:relative;z-index:2;padding:18px 10px}
+.gate-copy h1{font-size:clamp(30px,4.2vw,48px);line-height:1.35;color:#30275f;margin:18px 0 12px}
+.gate-copy h1 span{color:#805cdb;white-space:nowrap}
+.gate-copy>.muted{font-size:16px;line-height:2;color:#716c8d;max-width:440px}
+.gate-label{margin:24px 0 7px;color:#4b427c;font-size:14px}
+.gate-copy select{width:100%;max-width:390px;border:2px solid #ded5ff;border-radius:17px;background:#fff;padding:13px 15px;color:#49416f}
+.gate-start{display:block;width:min(100%,390px);margin-top:12px;padding:15px 20px;border-radius:18px;background:linear-gradient(110deg,#7355d9,#a16de2);box-shadow:0 6px 0 #573caf;font-size:17px}
+.gate-start span{margin-right:8px;color:#ffe28a}
+.gate-copy .notice{max-width:390px;background:#fff;border:1px solid #e8e0ff;color:#756d91;border-radius:14px}
+.gate-secondary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:#8b85a4;font-size:12px}
+.gate-secondary button{padding:8px 13px}
+.classroom-scene{height:450px;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:36px;background:linear-gradient(180deg,#b9e8f5 0%,#e1f7f2 62%,#b6dfc4 63%,#a5d5b4 100%);box-shadow:inset 0 -12px 0 #82bd9b,0 20px 35px #4e9b8a24;perspective:900px}
+.classroom-scene:before{content:"";position:absolute;inset:0 0 35% 0;background:linear-gradient(90deg,#ffffff24 1px,transparent 1px),linear-gradient(#ffffff24 1px,transparent 1px);background-size:34px 34px;opacity:.5;mask-image:linear-gradient(#000,transparent)}
+.scene-sun{position:absolute;width:90px;height:90px;border-radius:50%;background:#ffdf86;top:35px;left:45px;box-shadow:0 0 0 14px #ffdf8630,0 0 55px #fff1b4}
+.scene-cloud{position:absolute;width:92px;height:25px;border-radius:30px;background:#fff;opacity:.78;filter:drop-shadow(0 5px 0 #9acbd033)}
+.scene-cloud:before,.scene-cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+.scene-cloud:before{width:39px;height:39px;left:15px;top:-19px}.scene-cloud:after{width:48px;height:48px;right:12px;top:-25px}
+.cloud-one{top:83px;right:35px}.cloud-two{top:145px;left:30px;transform:scale(.7)}
+.scene-board{position:absolute;top:45px;right:22%;width:48%;height:128px;border:10px solid #c58c5b;border-radius:12px;background:linear-gradient(135deg,#347e72,#276c68);box-shadow:0 10px 0 #9a6845,0 16px 20px #3d6c5c25;transform:rotateY(-7deg);color:#fff;text-align:center;padding:24px 8px}
+.scene-board span{display:block;font-size:clamp(15px,2vw,22px);font-weight:900}.scene-board b{position:absolute;top:9px;left:12px;color:#ffdf78;font-size:25px}.scene-board small{display:block;color:#d7f8e9;font-size:11px;margin-top:5px}
+.scene-shelf{position:absolute;right:8%;top:215px;width:85px;height:72px;border-top:8px solid #b77c50;border-bottom:8px solid #b77c50;transform:skewY(-5deg)}
+.scene-shelf i{display:inline-block;width:16px;height:30px;margin:28px 2px 0;background:#f2a94f;border-radius:4px 4px 1px 1px}.scene-shelf i:nth-child(2){height:39px;background:#7b6bd4}.scene-shelf i:nth-child(3){height:26px;background:#e77ca5}.scene-shelf i:nth-child(4){height:34px;background:#5bbf9e}
+.scene-books{position:absolute;bottom:79px;left:8%;z-index:3;display:flex;align-items:end;gap:3px;transform:rotate(-8deg)}
+.scene-books i{width:17px;height:48px;border-radius:4px 4px 2px 2px;background:#ed8aab;box-shadow:inset 4px 0 #ffffff55}.scene-books i:nth-child(2){height:60px;background:#7b6bd4}.scene-books i:nth-child(3){height:42px;background:#f4bd55}
+.scene-rug{position:absolute;bottom:10px;left:15%;width:70%;height:76px;border-radius:50%;background:radial-gradient(ellipse,#f6cf83 0 45%,#e9a96b 46% 58%,#fff0c9 59%);transform:rotateX(62deg);opacity:.9}
+.scene-floor{position:absolute;bottom:0;left:0;right:0;height:68px;background:repeating-linear-gradient(90deg,#9dcda7 0 48px,#8fc29c 49px 51px);z-index:1}
+.scene-child{position:absolute;z-index:4;bottom:30px;left:32%;width:190px;height:290px;filter:drop-shadow(0 14px 10px #294f4a35);animation:child-arrive .9s cubic-bezier(.2,.8,.2,1) both}
+.scene-child svg{width:100%;height:100%;overflow:visible}
+.floating-star{position:absolute;z-index:5;color:#fff0a2;text-shadow:0 3px 0 #d7a84a;font-size:36px;animation:float-gently 3s ease-in-out infinite}
+.star-a{top:190px;left:20%}.star-b{top:255px;right:16%;font-size:26px;animation-delay:-1.2s}
+.floating-book{position:absolute;z-index:5;right:13%;bottom:105px;font-size:38px;transform:rotate(12deg);filter:drop-shadow(0 6px 3px #385c4c35)}
+@keyframes float-gently{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes child-arrive{from{opacity:0;transform:translateY(28px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+#childView>.panel{border:0;border-radius:30px;background:linear-gradient(145deg,#fff,#f5f1ff);box-shadow:0 16px 40px #5543a012}
+#childView #studentArea .cards{gap:18px}
+#childView #studentArea .card{border-radius:25px;border:2px solid #eee8ff;box-shadow:0 7px 0 #e7e0fb,0 14px 24px #6552a012}
+@media(max-width:760px){.game-gate{grid-template-columns:1fr;gap:8px;padding:0!important}.gate-copy{padding:12px 6px 0}.classroom-scene{height:330px;order:-1;border-radius:25px}.scene-child{width:145px;height:230px;left:32%;bottom:22px}.scene-board{top:28px;height:100px;padding:18px 6px}.scene-shelf{top:170px}.scene-books{bottom:65px}.scene-rug{height:58px}.game-gate .gate-copy h1{font-size:32px}}
+@media(max-width:420px){.classroom-scene{height:285px}.scene-child{width:125px;height:200px;left:30%;bottom:18px}.scene-board{right:19%;width:54%;height:88px}.scene-shelf{right:5%;top:148px;transform:scale(.8)}.scene-sun{width:62px;height:62px;top:22px;left:22px}.floating-book{font-size:28px}.game-gate .gate-copy h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.scene-child,.floating-star{animation:none}}
+
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
 <header><div class="wrap top"><div class="brand">🎒 مدرستي <small>نتعلّم ونكتشف كل يوم</small></div><div class="row"><span class="pill">📚 رحلة المعرفة تبدأ بخطوة</span><button class="guardian-open" id="openGuardian" type="button">⚙️ ولي الأمر</button></div></div></header>
-<main class="wrap">
+<main class="wrap" id="main-content" tabindex="-1">
 <section class="panel" id="studentGate">
-  <div class="gate">
-    <div class="gate-icon" aria-hidden="true">🧭</div>
-    <span class="tag">بوابة التعلّم</span>
-    <h1>مرحباً بك في عالم مدرستي!</h1>
-    <p class="muted">اختر ملفك وابدأ رحلة التعلّم. إذا لم يكن لديك ملف بعد، يمكن لولي الأمر إنشاءه من الإعدادات.</p>
-    <div class="row" style="justify-content:center">
+  <div class="gate game-gate">
+    <div class="gate-copy">
+      <span class="tag">مغامرتك التعليمية تبدأ هنا</span>
+      <h1>أهلاً بك في <span>عالم مدرستي!</span></h1>
+      <p class="muted">كل درس مغامرة، وكل إجابة صحيحة تفتح لك طريقاً جديداً. هيا نكتشف ونتعلّم معاً!</p>
+      <label class="gate-label" for="studentPicker">اختر شخصيتك التعليمية</label>
       <select id="studentPicker" aria-label="اختر ملف الطالب"><option value="">اختر ملف الطالب</option></select>
-      <button id="startStudent" type="button">ابدأ التعلّم ⭐</button>
+      <button class="gate-start" id="startStudent" type="button">انطلق إلى المغامرة <span aria-hidden="true">✦</span></button>
+      <p id="gateMessage" class="notice" role="status">تُحمّل ملفات الطلاب المحفوظة محلياً على هذا الجهاز فقط.</p>
+      <div class="gate-secondary"><button class="alt" type="button" id="importStudentProfile">استيراد ملف طالب</button><input id="studentProfileFile" type="file" accept="application/json,.json" hidden><span>يمكن لولي الأمر إنشاء ملفك من إعدادات الأسرة.</span></div>
     </div>
-    <p id="gateMessage" class="notice" role="status">تُحمّل ملفات الطلاب المحفوظة محلياً على هذا الجهاز فقط.</p>
-    <div class="row" style="justify-content:center;margin-top:12px"><button class="alt" type="button" id="importStudentProfile">استيراد ملف طالب</button><input id="studentProfileFile" type="file" accept="application/json,.json" hidden></div><p class="muted">يمكن لولي الأمر إنشاء ملفات الطلاب وإدارتها من زر «ولي الأمر» أعلى الصفحة. لا توجد مزامنة سحابية حالياً؛ تحفظ البيانات على هذا الجهاز.</p>
+    <div class="classroom-scene" aria-label="مشهد فصل دراسي خيالي ثلاثي الأبعاد">
+      <div class="scene-sun"></div><div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div>
+      <div class="scene-shelf"><i></i><i></i><i></i><i></i></div>
+      <div class="scene-board"><span>نتعلّم ونكتشف</span><b>★</b><small>كل يوم إنجاز جديد</small></div>
+      <div class="scene-books"><i></i><i></i><i></i></div>
+      <div class="scene-rug"></div>
+      <div class="scene-child" aria-hidden="true">
+        <svg viewBox="0 0 220 330" role="img">
+          <ellipse cx="112" cy="315" rx="72" ry="12" fill="#6553a9" opacity=".18"/>
+          <path d="M72 206 L59 278 Q55 296 72 299 L91 300 L105 235 L119 300 L143 300 Q159 296 151 277 L139 205Z" fill="#4059a8"/>
+          <path d="M67 282 Q48 287 50 306 Q53 316 93 313 L103 305 L94 289Z" fill="#563d36"/>
+          <path d="M119 289 L111 306 Q112 317 157 314 Q173 310 159 294 L143 283Z" fill="#563d36"/>
+          <path d="M63 142 Q42 151 40 202 L55 239 Q80 254 147 243 L163 206 Q159 159 137 143Z" fill="#f2a64b"/>
+          <path d="M73 148 Q108 166 136 147 L147 224 Q107 244 61 222Z" fill="#22a78c"/>
+          <path d="M58 159 Q39 174 29 214 Q25 231 43 235 Q57 235 64 213 L77 184Z" fill="#f2b47d"/>
+          <path d="M143 159 Q164 171 179 203 Q188 220 172 228 Q158 232 149 211 L132 184Z" fill="#f2b47d"/>
+          <path d="M27 214 Q17 215 15 229 Q17 243 40 241 L50 231Z" fill="#f2b47d"/>
+          <path d="M171 208 Q190 206 197 221 Q199 236 178 239 L165 226Z" fill="#f2b47d"/>
+          <path d="M67 54 Q70 17 113 19 Q158 21 157 72 L151 124 Q144 158 111 160 Q75 157 65 123Z" fill="#563b34"/>
+          <path d="M66 79 Q56 35 93 24 Q129 5 157 43 L163 79 Q147 60 127 58 Q101 79 66 79Z" fill="#4a302d"/>
+          <ellipse cx="111" cy="91" rx="42" ry="49" fill="#f3bd8c"/>
+          <path d="M70 81 Q68 41 105 31 Q145 28 154 66 Q129 52 108 57 Q89 70 70 81Z" fill="#4a302d"/>
+          <ellipse cx="96" cy="92" rx="4" ry="5" fill="#382b31"/><ellipse cx="128" cy="92" rx="4" ry="5" fill="#382b31"/>
+          <path d="M103 112 Q112 120 121 111" fill="none" stroke="#a94f4b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M101 130 Q112 136 124 130" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <path d="M79 151 Q110 167 143 149" fill="none" stroke="#f6d2a9" stroke-width="5"/>
+          <path d="M145 160 Q171 130 180 111" fill="none" stroke="#f2b47d" stroke-width="15" stroke-linecap="round"/>
+          <circle cx="182" cy="107" r="12" fill="#f2b47d"/>
+          <path d="M173 105 Q184 89 193 100" fill="none" stroke="#f2b47d" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="floating-star star-a">✦</div><div class="floating-star star-b">★</div><div class="floating-book">📚</div>
+      <div class="scene-floor"></div>
+    </div>
   </div>
 </section>
 <section id="childView" class="hidden">
