@@ -180,12 +180,26 @@ button:focus-visible{box-shadow:0 0 0 5px #8a4fd633,0 4px 0 #0d4939}
 @media(max-width:760px){.game-gate{grid-template-columns:1fr;gap:8px;padding:0!important}.gate-copy{padding:12px 6px 0}.classroom-scene{height:330px;order:-1;border-radius:25px}.scene-child{width:145px;height:230px;left:32%;bottom:22px}.scene-board{top:28px;height:100px;padding:18px 6px}.scene-shelf{top:170px}.scene-books{bottom:65px}.scene-rug{height:58px}.game-gate .gate-copy h1{font-size:32px}}
 @media(max-width:420px){.classroom-scene{height:285px}.scene-child{width:125px;height:200px;left:30%;bottom:18px}.scene-board{right:19%;width:54%;height:88px}.scene-shelf{right:5%;top:148px;transform:scale(.8)}.scene-sun{width:62px;height:62px;top:22px;left:22px}.floating-book{font-size:28px}.game-gate .gate-copy h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.scene-child,.floating-star{animation:none}}
+/* تجربة الطالب المستقلة */
+#openGuardian,#guardianPanel{display:none!important}
+.student-create-card,.gate-existing{margin:18px auto 0;padding:16px;border:1px solid #e7e0fb;border-radius:20px;background:#fff;max-width:540px;text-align:right}
+.student-create-card h2{margin-bottom:4px;color:#5143a7}
+.student-create-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:8px 12px;align-items:center}
+.student-create-grid label{margin:4px 0;font-size:14px}
+.student-create-grid input,.student-create-grid select{width:100%;min-width:0;padding:10px;border:1px solid #ded8f2;border-radius:11px;background:#fff;font:inherit}
+.student-subjects{display:flex;gap:14px;flex-wrap:wrap;border:1px solid #eee8ff;border-radius:13px;margin:14px 0;padding:10px}
+.student-subjects legend{font-weight:800;padding:0 5px}
+.student-subjects label{font-weight:700;margin:0}
+.gate-existing{background:#f8f7ff;padding:12px 15px}
+.gate-existing .gate-label{margin:0 0 7px}
+.gate-existing select{width:100%;margin-bottom:9px}
+@media(max-width:480px){.student-create-grid{grid-template-columns:1fr}.student-create-grid label{margin-top:7px}.student-create-card{padding:13px}}
 
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
-<header><div class="wrap top"><div class="brand">🎒 مدرستي <small>نتعلّم ونكتشف كل يوم</small></div><div class="row"><span class="pill">📚 رحلة المعرفة تبدأ بخطوة</span><button class="guardian-open" id="openGuardian" type="button">⚙️ ولي الأمر</button></div></div></header>
+<header><div class="wrap top"><div class="brand">🎒 مدرستي <small>نتعلّم ونكتشف كل يوم</small></div><div class="row"><span class="pill">📚 رحلة المعرفة تبدأ بخطوة</span><button class="guardian-open" id="openGuardian" type="button" hidden aria-hidden="true" tabindex="-1">إدارة مخفية</button></div></div></header>
 <main class="wrap" id="main-content" tabindex="-1">
 <section class="panel" id="studentGate">
   <div class="gate game-gate">
@@ -193,11 +207,37 @@ button:focus-visible{box-shadow:0 0 0 5px #8a4fd633,0 4px 0 #0d4939}
       <span class="tag">مغامرتك التعليمية تبدأ هنا</span>
       <h1>أهلاً بك في <span>عالم مدرستي!</span></h1>
       <p class="muted">كل درس مغامرة، وكل إجابة صحيحة تفتح لك طريقاً جديداً. هيا نكتشف ونتعلّم معاً!</p>
-      <label class="gate-label" for="studentPicker">اختر شخصيتك التعليمية</label>
-      <select id="studentPicker" aria-label="اختر ملف الطالب"><option value="">اختر ملف الطالب</option></select>
-      <button class="gate-start" id="startStudent" type="button">انطلق إلى المغامرة <span aria-hidden="true">✦</span></button>
-      <p id="gateMessage" class="notice" role="status">تُحمّل ملفات الطلاب المحفوظة محلياً على هذا الجهاز فقط.</p>
-      <div class="gate-secondary"><button class="alt" type="button" id="importStudentProfile">استيراد ملف طالب</button><input id="studentProfileFile" type="file" accept="application/json,.json" hidden><span>يمكن لولي الأمر إنشاء ملفك من إعدادات الأسرة.</span></div>
+      <form id="studentQuickStart" class="student-create-card">
+        <h2>أنشئ رحلتك التعليمية</h2>
+        <p class="muted">اختر صفك وموادك، ويمكنك ترك الاسم دون كتابة.</p>
+        <div class="student-create-grid">
+          <label for="quickStudentName">اسمك (اختياري)</label>
+          <input id="quickStudentName" maxlength="40" autocomplete="given-name" placeholder="اكتب اسمك إن رغبت">
+          <label for="quickStudentGrade">الصف الدراسي</label>
+          <select id="quickStudentGrade" required>
+            <option value="الأول الابتدائي">الأول الابتدائي</option><option value="الثاني الابتدائي">الثاني الابتدائي</option>
+            <option value="الثالث الابتدائي">الثالث الابتدائي</option><option value="الرابع الابتدائي">الرابع الابتدائي</option>
+            <option value="الخامس الابتدائي">الخامس الابتدائي</option><option value="السادس الابتدائي">السادس الابتدائي</option>
+          </select>
+          <label for="quickStudentGender">الشخصية</label>
+          <select id="quickStudentGender"><option value="neutral">شخصية محايدة</option><option value="boy">ولد</option><option value="girl">بنت</option></select>
+          <label for="quickStudentVoice">الصوت</label>
+          <select id="quickStudentVoice"><option value="slow">صوت هادئ وبطيء</option><option value="default">الصوت العربي المتاح</option><option value="none">بدون صوت</option></select>
+        </div>
+        <fieldset class="student-subjects">
+          <legend>اختر المواد المتاحة حالياً</legend>
+          <label><input type="checkbox" name="quickStudentSubject" value="القراءة" checked> 📖 القراءة</label>
+          <label><input type="checkbox" name="quickStudentSubject" value="الرياضيات" checked> ➗ الرياضيات</label>
+        </fieldset>
+        <button class="gate-start" type="submit">أنشئ ملفي وابدأ التعلّم <span aria-hidden="true">✦</span></button>
+      </form>
+      <div class="gate-existing">
+        <label class="gate-label" for="studentPicker">أو تابع بملف محفوظ على هذا الجهاز</label>
+        <select id="studentPicker" aria-label="اختر ملف الطالب"><option value="">اختر ملف الطالب</option></select>
+        <button class="alt" id="startStudent" type="button">متابعة التعلّم</button>
+      </div>
+      <p id="gateMessage" class="notice" role="status">يُحفظ ملفك وتقدمك على هذا الجهاز فقط.</p>
+      <div class="gate-secondary"><button class="alt" type="button" id="importStudentProfile">استيراد ملف طالب</button><input id="studentProfileFile" type="file" accept="application/json,.json" hidden><span>يمكنك استيراد ملف تقدم سبق تصديره من مدرستي.</span></div>
     </div>
     <div class="classroom-scene" aria-label="مشهد فصل دراسي خيالي ثلاثي الأبعاد">
       <div class="scene-sun"></div><div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div>
@@ -262,7 +302,7 @@ button:focus-visible{box-shadow:0 0 0 5px #8a4fd633,0 4px 0 #0d4939}
     <button id="finishLesson" type="button" onclick="finishLesson()" disabled>إكمال الدرس ⭐</button>
   </div>
 </section>
-<section id="guardianPanel" class="panel guardian-panel hidden" aria-labelledby="guardianTitle"><div class="row" style="justify-content:space-between"><div><span class="tag">إعدادات الأسرة</span><h2 id="guardianTitle">إدارة ملفات الطلاب</h2><p class="muted">أضف ملفات الأبناء، واضبط المواد والصوت، واحفظ نسخة احتياطية.</p></div><button class="alt" id="closeGuardian" type="button">إغلاق</button></div><div id="guardianNotice" class="notice">تُحفظ البيانات محلياً على هذا الجهاز فقط. رمز الدخول قفل محلي بسيط وليس نظام مصادقة آمناً.</div><h3>إضافة طالب أو تعديل ملف</h3><form id="guardianForm"><input type="hidden" id="guardianEditId"><div class="guardian-grid"><label>اسم الطالب (اختياري)<input class="guardian-field" id="guardianName" maxlength="40" placeholder="اسم الطالب"></label><label>الصف الدراسي<select class="guardian-field" id="guardianGrade"><option>الأول الابتدائي</option><option>الثاني الابتدائي</option><option>الثالث الابتدائي</option><option>الرابع الابتدائي</option><option>الخامس الابتدائي</option><option>السادس الابتدائي</option></select></label><label>الجنس<select class="guardian-field" id="guardianGender"><option value="neutral">دون تحديد</option><option value="boy">ذكر</option><option value="girl">أنثى</option></select></label><label>الشخصية<select class="guardian-field" id="guardianAvatar"><option value="🧒">شخصية محايدة</option><option value="👦">ولد</option><option value="👧">بنت</option><option value="🦊">ثعلب</option><option value="🐼">باندا</option></select></label><label>الصوت التعليمي<select class="guardian-field" id="guardianVoice"><option value="default">الصوت العربي المتاح</option><option value="slow">صوت بطيء</option><option value="none">بدون صوت</option></select></label><label>عدد الدروس اليومية لكل مادة<input class="guardian-field" id="guardianDaily" type="number" min="1" max="10" value="1"></label></div><p><strong>المواد المفعّلة</strong></p><div class="guardian-grid"><label><input type="checkbox" name="guardianSubject" value="القراءة" checked> 📖 القراءة</label><label><input type="checkbox" name="guardianSubject" value="الرياضيات"> ➗ الرياضيات</label><label><input type="checkbox" name="guardianSubject" value="العلوم"> 🌱 العلوم</label><label><input type="checkbox" name="guardianSubject" value="اللغة الإنجليزية"> 🔤 اللغة الإنجليزية</label></div><div class="guardian-toolbar"><button type="submit">حفظ ملف الطالب</button><button class="alt" type="button" id="resetGuardianForm">مسح الحقول</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="row" style="justify-content:space-between"><h3>ملفات الأبناء</h3><span class="tag" id="guardianCount">0 ملفات</span></div><div id="guardianChildren"></div><h3>معاينة كتاب PDF من هذا الجهاز</h3><label for="pdfUpload">اختيار كتاب PDF</label><input class="guardian-field" id="pdfUpload" type="file" accept="application/pdf" onchange="previewPdf(this)"><div id="pdfInfo" class="muted">لم يتم اختيار ملف.</div><p class="muted">تُفتح المعاينة محلياً فقط؛ لا يُرفع الكتاب ولا يُستخرج محتواه تلقائياً.</p><div class="guardian-toolbar"><button class="alt" type="button" id="exportFamilyBackup">تنزيل نسخة احتياطية</button><button class="alt" type="button" id="importFamilyBackupButton">استعادة نسخة احتياطية</button><input id="familyBackupFile" type="file" accept="application/json,.json" hidden></div><p class="muted">ملفات النسخ الاحتياطي غير مشفرة. احتفظ بها في مكان خاص ولا تشاركها علناً.</p><div class="guardian-toolbar"><button class="alt" type="button" id="changeGuardianPin">تغيير رمز الدخول</button></div></section><p class="foot">مدرستي · مساحة تعليمية واحدة للطالب والأسرة</p>
+<section id="guardianPanel" class="panel guardian-panel hidden" hidden aria-hidden="true" aria-labelledby="guardianTitle"><div class="row" style="justify-content:space-between"><div><span class="tag">إعدادات الأسرة</span><h2 id="guardianTitle">إدارة ملفات الطلاب</h2><p class="muted">أضف ملفات الأبناء، واضبط المواد والصوت، واحفظ نسخة احتياطية.</p></div><button class="alt" id="closeGuardian" type="button">إغلاق</button></div><div id="guardianNotice" class="notice">تُحفظ البيانات محلياً على هذا الجهاز فقط. رمز الدخول قفل محلي بسيط وليس نظام مصادقة آمناً.</div><h3>إضافة طالب أو تعديل ملف</h3><form id="guardianForm"><input type="hidden" id="guardianEditId"><div class="guardian-grid"><label>اسم الطالب (اختياري)<input class="guardian-field" id="guardianName" maxlength="40" placeholder="اسم الطالب"></label><label>الصف الدراسي<select class="guardian-field" id="guardianGrade"><option>الأول الابتدائي</option><option>الثاني الابتدائي</option><option>الثالث الابتدائي</option><option>الرابع الابتدائي</option><option>الخامس الابتدائي</option><option>السادس الابتدائي</option></select></label><label>الجنس<select class="guardian-field" id="guardianGender"><option value="neutral">دون تحديد</option><option value="boy">ذكر</option><option value="girl">أنثى</option></select></label><label>الشخصية<select class="guardian-field" id="guardianAvatar"><option value="🧒">شخصية محايدة</option><option value="👦">ولد</option><option value="👧">بنت</option><option value="🦊">ثعلب</option><option value="🐼">باندا</option></select></label><label>الصوت التعليمي<select class="guardian-field" id="guardianVoice"><option value="default">الصوت العربي المتاح</option><option value="slow">صوت بطيء</option><option value="none">بدون صوت</option></select></label><label>عدد الدروس اليومية لكل مادة<input class="guardian-field" id="guardianDaily" type="number" min="1" max="10" value="1"></label></div><p><strong>المواد المفعّلة</strong></p><div class="guardian-grid"><label><input type="checkbox" name="guardianSubject" value="القراءة" checked> 📖 القراءة</label><label><input type="checkbox" name="guardianSubject" value="الرياضيات"> ➗ الرياضيات</label><label><input type="checkbox" name="guardianSubject" value="العلوم"> 🌱 العلوم</label><label><input type="checkbox" name="guardianSubject" value="اللغة الإنجليزية"> 🔤 اللغة الإنجليزية</label></div><div class="guardian-toolbar"><button type="submit">حفظ ملف الطالب</button><button class="alt" type="button" id="resetGuardianForm">مسح الحقول</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="row" style="justify-content:space-between"><h3>ملفات الأبناء</h3><span class="tag" id="guardianCount">0 ملفات</span></div><div id="guardianChildren"></div><h3>معاينة كتاب PDF من هذا الجهاز</h3><label for="pdfUpload">اختيار كتاب PDF</label><input class="guardian-field" id="pdfUpload" type="file" accept="application/pdf" onchange="previewPdf(this)"><div id="pdfInfo" class="muted">لم يتم اختيار ملف.</div><p class="muted">تُفتح المعاينة محلياً فقط؛ لا يُرفع الكتاب ولا يُستخرج محتواه تلقائياً.</p><div class="guardian-toolbar"><button class="alt" type="button" id="exportFamilyBackup">تنزيل نسخة احتياطية</button><button class="alt" type="button" id="importFamilyBackupButton">استعادة نسخة احتياطية</button><input id="familyBackupFile" type="file" accept="application/json,.json" hidden></div><p class="muted">ملفات النسخ الاحتياطي غير مشفرة. احتفظ بها في مكان خاص ولا تشاركها علناً.</p><div class="guardian-toolbar"><button class="alt" type="button" id="changeGuardianPin">تغيير رمز الدخول</button></div></section><p class="foot">مدرستي · مساحة الطالب التعليمية</p>
 </main>
 <script>
 const STUDENT_PROFILES_KEY = "madrastiStudentProfilesV1";
@@ -346,9 +386,41 @@ function renderStudentPicker() {
   const message = document.getElementById("gateMessage");
   message.textContent = family.length
     ? "توجد " + family.length + " ملفات طلاب محفوظة على هذا الجهاز. اختر ملفك للمتابعة."
-    : "لا توجد ملفات طلاب على هذا الجهاز بعد. يستطيع ولي الأمر إنشاء ملف من زر «ولي الأمر» أعلى الصفحة.";
+    : "لا توجد ملفات محفوظة بعد. أنشئ ملفك من النموذج أعلاه أو استورد ملف تقدم سابقاً.";
   document.getElementById("startStudent").disabled = family.length === 0;
 }
+function createStudentProfile(event) {
+  event.preventDefault();
+  const name = document.getElementById("quickStudentName").value.trim();
+  const grade = document.getElementById("quickStudentGrade").value;
+  const gender = document.getElementById("quickStudentGender").value;
+  const voice = document.getElementById("quickStudentVoice").value;
+  const subjects = [...document.querySelectorAll('input[name="quickStudentSubject"]:checked')].map(input => input.value);
+  const message = document.getElementById("gateMessage");
+  if (!["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي"].includes(grade) ||
+      !["neutral","boy","girl"].includes(gender) || !["slow","default","none"].includes(voice) ||
+      !subjects.length || subjects.some(subject => !["القراءة","الرياضيات"].includes(subject))) {
+    message.textContent = "تحقق من الصف والشخصية واختر مادة واحدة على الأقل.";
+    return;
+  }
+  const id = crypto.randomUUID?.() || ("student-" + Date.now() + "-" + Math.floor(Math.random() * 100000));
+  const child = {id,name,gender,grade,avatar:gender==="boy"?"👦":gender==="girl"?"👧":"🧒",voice,dailyCount:3,subjects,completed:0};
+  const previousRaw = localStorage.getItem(STUDENT_PROFILES_KEY);
+  const previousFamily = family;
+  family = [...family, child];
+  if (!save()) {
+    family = previousFamily;
+    try { if (previousRaw === null) localStorage.removeItem(STUDENT_PROFILES_KEY); else localStorage.setItem(STUDENT_PROFILES_KEY, previousRaw); } catch {}
+    message.textContent = "تعذر حفظ ملفك على هذا الجهاز. تأكد من وجود مساحة متاحة ثم حاول مرة أخرى.";
+    return;
+  }
+  renderStudentPicker();
+  document.getElementById("studentPicker").value = id;
+  document.getElementById("studentQuickStart").reset();
+  message.textContent = "تم إنشاء ملفك وحفظه على هذا الجهاز. تبدأ مغامرتك الآن!";
+  startStudent();
+}
+document.getElementById("studentQuickStart").addEventListener("submit", createStudentProfile);
 function startStudent() {
   const id = document.getElementById("studentPicker").value;
   if (!id || !family.some(child => child.id === id)) {
