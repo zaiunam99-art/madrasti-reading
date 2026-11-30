@@ -21,8 +21,10 @@ test("the root entry is the single unified student-first application", () => {
   assert.match(app, /id="lessonView"/);
 });
 
-test("guardian management is embedded in the same app and locally PIN-gated", () => {
-  for (const marker of ['id="openGuardian"','id="guardianPanel"','id="guardianForm"','id="guardianChildren"','id="changeGuardianPin"']) assert.ok(app.includes(marker), marker);
+test("student entry hides guardian controls while preserving legacy recovery data", () => {
+  assert.match(app, /id="openGuardian"[^>]*hidden/);
+  assert.match(app, /id="guardianPanel"[^>]*hidden/);
+  assert.match(app, /#openGuardian,#guardianPanel\{display:none!important\}/);
   assert.match(app, /madrastiGuardianPinHashV1/);
   assert.match(app, /madrasti-unified-backup/);
   assert.match(app, /madrastiStudentProfilesV1/);
@@ -52,10 +54,18 @@ test("the student learning engine remains integrated", () => {
 });
 
 
-test("student entry explains that guardian profiles can be created in the same app", () => {
-  assert.match(app, /يستطيع ولي الأمر إنشاء ملف من زر «ولي الأمر» أعلى الصفحة/);
-  assert.doesNotMatch(app, /استورد ملفاً يصدره ولي الأمر/);
-  assert.match(app, /id="openGuardian"/);
+test("a student can create a local profile without guardian setup", () => {
+  assert.match(app, /id="studentQuickStart"/);
+  assert.match(app, /id="quickStudentName"/);
+  assert.match(app, /id="quickStudentGrade"/);
+  assert.match(app, /id="quickStudentGender"/);
+  assert.match(app, /id="quickStudentVoice"/);
+  assert.match(app, /name="quickStudentSubject"/);
+  assert.match(app, /function createStudentProfile\(event\)/);
+  assert.match(app, /dailyCount:3/);
+  assert.match(app, /document\.getElementById\("studentQuickStart"\)\.addEventListener\("submit", createStudentProfile\)/);
+  assert.match(app, /يُحفظ ملفك وتقدمك على هذا الجهاز فقط/);
+  assert.doesNotMatch(app, /يمكن لولي الأمر إنشاء ملفك/);
 });
 
 
