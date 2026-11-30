@@ -65,6 +65,7 @@ test("a student can create a local profile without guardian setup", () => {
   assert.match(app, /dailyCount:3/);
   assert.match(app, /document\.getElementById\("studentQuickStart"\)\.addEventListener\("submit", createStudentProfile\)/);
   assert.match(app, /يُحفظ ملفك وتقدمك على هذا الجهاز فقط/);
+  assert.match(app, /المحتوى التفاعلي المتاح حالياً هو القراءة والرياضيات للصف الأول/);
   assert.doesNotMatch(app, /يمكن لولي الأمر إنشاء ملفك/);
 });
 
