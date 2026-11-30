@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const path = new URL("../curriculum/grade-2/math-2025-2026/chapters-index.json", import.meta.url);
 const index = JSON.parse(readFileSync(path, "utf8"));
+const runtime = readFileSync(new URL("../curriculum-runtime.js", import.meta.url), "utf8");
 
 test("grade 2 mathematics outline has ten ordered chapters and 58 indexed lessons", () => {
   assert.equal(index.grade, 2);
@@ -29,4 +30,17 @@ test("every indexed lesson has a title and an increasing source page", () => {
 test("the index clearly distinguishes source verification from authored lesson content", () => {
   assert.match(index.source.verification, /لم يُنزّل الملف/);
   assert.ok(index.notes.some(note => note.includes("لم تُنشأ ملفات دروس")));
+});
+
+test("runtime accepts Arabic and numeric primary grades one through six", () => {
+  assert.match(runtime, /الأول\|الاول\|اول\|الثاني\|الثانى\|الثالث\|الرابع\|الخامس\|السادس\|\[1-6\]/);
+  assert.match(runtime, /"grade-" \+ number/);
+  assert.match(runtime, /Number\.isInteger\(number\) && number >= 1 && number <= 6/);
+});
+
+test("runtime resolves each grade beneath the shared curriculum root", () => {
+  assert.match(runtime, /const ROOT = "\/curriculum"/);
+  assert.match(runtime, /ROOT \+ "\/" \+ gradeKey/);
+  assert.match(runtime, /outlineOnly:true/);
+  assert.match(runtime, /فهرس فقط، وليس دروساً تفاعلية مكتملة/);
 });
