@@ -1,7 +1,7 @@
 /* Madrasti curriculum runtime — free, static-first, no paid API dependency. */
 (() => {
   "use strict";
-  const ROOT = "/curriculum/grade-1";
+  const ROOT = "/curriculum";
   const cache = new Map();
   function readCompletedMap() {
     try {
@@ -89,8 +89,11 @@
       .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
       .replace(/[\u064B-\u065F\u0670]/g, "")
       .replace(/\s+/g, " ");
-    return /^(?:(?:الصف)\s*)?(?:الأول|الاول|اول|1)(?:\s*(?:الابتدائي|ابتدائي))?$/.test(grade)
-      ? "grade-1" : null;
+    const match = grade.match(/^(?:(?:الصف)\s*)?(الأول|الاول|اول|الثاني|الثانى|الثالث|الرابع|الخامس|السادس|[1-6])(?:\s*(?:الابتدائي|ابتدائي))?$/);
+    if (!match) return null;
+    const labels = { "الأول":1, "الاول":1, "اول":1, "الثاني":2, "الثانى":2, "الثالث":3, "الرابع":4, "الخامس":5, "السادس":6 };
+    const number = labels[match[1]] || Number(match[1]);
+    return Number.isInteger(number) && number >= 1 && number <= 6 ? "grade-" + number : null;
   };
   async function getJson(path) {
     if (cache.has(path)) return cache.get(path);
@@ -105,13 +108,21 @@
   async function loadSubject(subject, grade) {
     const isReading = ["القراءة", "قراءتي"].includes(String(subject || "").trim());
     const isMath = ["الرياضيات", "رياضيات"].includes(String(subject || "").trim());
-    if (!normalizeGrade(grade) || (!isReading && !isMath)) {
+    const gradeKey = normalizeGrade(grade);
+    if (!gradeKey || (!isReading && !isMath)) {
       return { title:subject, edition:null, units:[], lessons:[], supported:false };
     }
-    const base = isReading ? ROOT + "/reading-2025-2026/" : ROOT + "/math-2025-2026/";
+    const base = ROOT + "/" + gradeKey + (isReading ? "/reading-2025-2026/" : "/math-2025-2026/");
     const indexPath = base + (isReading ? "units-index.json" : "chapters-index.json");
     const index = await getJson(indexPath);
-    const units = isReading ? index.units : index.chapters;
+    const units = isReading ? index.units : (index.chapters || index.units || []);
+    const outlineOnly = Array.isArray(units) && units.some(unit =>
+      Array.isArray(unit.lessons) && unit.lessons.length > 0 &&
+      (!Array.isArray(unit.lessonFiles) || unit.lessonFiles.length === 0) && !unit.lessonFile);
+    if (outlineOnly) {
+      return { title:subject, edition:index.schoolYearLabel || index.edition || "2025-2026",
+        units, lessons:[], supported:true, outlineOnly:true };
+    }
     const allLessons = [];
     for (const unit of units || []) {
       const files = isReading ? [unit.lessonFile] : (unit.lessonFiles || []);
@@ -151,7 +162,8 @@
       }
     }
     allLessons.sort((a,b) => (a._unitSequence-b._unitSequence) || ((a.order||0)-(b.order||0)));
-    return { title:subject, edition:index.schoolYearLabel || index.edition || "2025-2026", units, lessons:allLessons, supported:true };
+    return { title:subject, edition:index.schoolYearLabel || index.edition || "2025-2026",
+      units, lessons:allLessons, supported:true, outlineOnly:false };
   }
   function lessonBody(lesson) {
     const scripts = typeof lesson.teacherScript === "string" ? [lesson.teacherScript] :
@@ -1419,8 +1431,25 @@ if (q.type === "shade_fraction") {
       const data = await loadSubject(subject, active.grade);
       if (requestId !== subjectRequestId || !active || active.id !== requestedChildId) return;
       document.getElementById("curriculumLoading")?.remove();
+      if (data.outlineOnly && data.units.length) {
+        const outline = document.createElement("section");
+        outline.id = "subjectLessons";
+        outline.className = "panel";
+        outline.innerHTML = '<div class="island-banner"><span class="tag">فهرس الكتاب · ' +
+          escHtml(data.edition || "2025-2026") + '</span><h3>فصول المنهج</h3>' +
+          '<p>عناوين الفصول والدروس وأرقام الصفحات من الفهرس المتاح.</p></div>' +
+          '<div class="notice">هذا فهرس فقط، وليس دروساً تفاعلية مكتملة. ستضاف الأنشطة بعد مراجعة صفحات الكتاب.</div>' +
+          '<div class="adventure-stages">' + data.units.map(unit =>
+            '<article class="adventure-stage"><div class="tag">الفصل ' + escHtml(unit.number || unit.sequence || "") +
+            '</div><h3>' + escHtml(unit.title || "") + '</h3><ol>' +
+            (unit.lessons || []).map(lesson => '<li>' + escHtml(lesson.title || "") +
+              (lesson.page ? ' <span class="muted">— صفحة ' + escHtml(lesson.page) + '</span>' : '') +
+              '</li>').join("") + '</ol></article>').join("") + '</div>';
+        area.appendChild(outline);
+        return;
+      }
       if (!data.supported || !data.lessons.length) {
-        area.insertAdjacentHTML("beforeend", '<div class="notice">لم يتم إعداد ملف دروس موثّق لهذه المادة والصف بعد. لن نعرض أسئلة مؤلفة على أنها من الكتاب.</div>');
+        area.insertAdjacentHTML("beforeend", '<div class="notice">لم يتم إعداد ملف دروس تفاعلية موثّق لهذه المادة والصف بعد. لن نعرض أسئلة مؤلفة على أنها من الكتاب.</div>');
         return;
       }
       const listId = "subjectLessons";
